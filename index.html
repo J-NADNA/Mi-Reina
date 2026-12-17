@@ -1,0 +1,1724 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>Mi Reina &#183; Happy Anniversary My Love &#128149;</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=Nunito:ital,wght@0,400;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-a: #ff9c73;
+      --bg-b: #e5be49;
+      --bg-c: #2d6bc2;
+      --page-bg: #0c1a30;
+      --card-bg: rgba(18, 37, 68, 0.92);
+      --soft-box: rgba(255, 255, 255, 0.06);
+      --accent: #ff9e75;
+      --accent-2: #ebd082;
+      --deep: #fff6ee;
+      --ink: #f7efe8;
+      --ink-soft: #c7d5ea;
+      --border: rgba(235, 208, 130, 0.34);
+      --shadow: 0 24px 62px rgba(3, 9, 20, 0.52);
+      --font-main: "Canva Student Sans", "Canva Sans", "Nunito", "Figtree", sans-serif;
+    }
+
+    body.theme-peach {
+      --bg-a: #ffaa80;
+      --bg-b: #f5d36c;
+      --bg-c: #1e4b8a;
+      --page-bg: #fff6f0;
+      --card-bg: rgba(255, 255, 255, 0.96);
+      --soft-box: rgba(255, 170, 128, 0.13);
+      --accent: #e67343;
+      --accent-2: #d4af37;
+      --deep: #102647;
+      --ink: #172740;
+      --ink-soft: #52637d;
+      --border: rgba(212, 175, 55, 0.36);
+      --shadow: 0 20px 50px rgba(16, 38, 71, 0.11);
+    }
+
+    body.theme-blue {
+      --bg-a: #3b7ad4;
+      --bg-b: #f5d36c;
+      --bg-c: #ff9f78;
+      --page-bg: #102546;
+      --card-bg: rgba(22, 48, 88, 0.94);
+      --soft-box: rgba(255, 255, 255, 0.07);
+      --accent: #ffab84;
+      --accent-2: #f5d36c;
+      --deep: #ffffff;
+      --ink: #f4f8ff;
+      --ink-soft: #c5d7f2;
+      --border: rgba(138, 185, 255, 0.34);
+      --shadow: 0 22px 58px rgba(4, 12, 26, 0.48);
+    }
+
+    body.theme-gold {
+      --bg-a: #f7cb59;
+      --bg-b: #ffb188;
+      --bg-c: #25589e;
+      --page-bg: #fffaf0;
+      --card-bg: rgba(255, 253, 247, 0.96);
+      --soft-box: rgba(212, 175, 55, 0.13);
+      --accent: #c49012;
+      --accent-2: #ee7f50;
+      --deep: #142c50;
+      --ink: #172740;
+      --ink-soft: #56667e;
+      --border: rgba(196, 144, 18, 0.34);
+      --shadow: 0 20px 50px rgba(20, 44, 80, 0.1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: var(--font-main);
+      color: var(--ink);
+      min-height: 100vh;
+      line-height: 1.72;
+      overflow-x: hidden;
+      background:
+        radial-gradient(circle at 14% 12%, color-mix(in srgb, var(--bg-a) 30%, transparent), transparent 44%),
+        radial-gradient(circle at 86% 16%, color-mix(in srgb, var(--bg-b) 22%, transparent), transparent 42%),
+        radial-gradient(circle at 80% 85%, color-mix(in srgb, var(--bg-c) 22%, transparent), transparent 46%),
+        var(--page-bg);
+      transition: background 0.5s ease, color 0.4s ease;
+    }
+
+    #fx-canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 2600;
+    }
+
+    .emoji-sky {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      overflow: hidden;
+    }
+
+    .sky-glyph {
+      position: absolute;
+      bottom: -48px;
+      opacity: 0;
+      animation: riseDrift linear infinite;
+      user-select: none;
+    }
+
+    @keyframes riseDrift {
+      0% { transform: translateY(0) translateX(0) rotate(0deg) scale(0.85); opacity: 0; }
+      15% { opacity: 0.78; }
+      50% { transform: translateY(-50vh) translateX(13px) rotate(11deg) scale(1.06); }
+      85% { opacity: 0.68; }
+      100% { transform: translateY(-108vh) translateX(-13px) rotate(-11deg) scale(0.9); opacity: 0; }
+    }
+
+    .pulse-heart {
+      display: inline-block;
+      animation: beatPulse 1.45s ease-in-out infinite;
+    }
+
+    @keyframes beatPulse {
+      0%, 100% { transform: scale(1); }
+      30% { transform: scale(1.24); }
+      60% { transform: scale(0.96); }
+    }
+
+    .float-spark {
+      display: inline-block;
+      animation: gentleWiggle 2.2s ease-in-out infinite;
+    }
+
+    @keyframes gentleWiggle {
+      0%, 100% { transform: rotate(-6deg) translateY(0); }
+      50% { transform: rotate(7deg) translateY(-3px); }
+    }
+
+    /* INTRO WARM-UP OVERLAY */
+    .intro-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 1500;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      background:
+        radial-gradient(circle at 20% 20%, rgba(255, 156, 115, 0.24), transparent 45%),
+        radial-gradient(circle at 82% 78%, rgba(229, 190, 73, 0.2), transparent 45%),
+        linear-gradient(155deg, #091426 0%, #102545 55%, #193b6e 100%);
+      transition: opacity 0.45s ease, visibility 0.45s ease;
+    }
+
+    .intro-screen.done {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .intro-card {
+      width: 100%;
+      max-width: 500px;
+      background: rgba(16, 35, 65, 0.96);
+      backdrop-filter: blur(16px);
+      border: 2px solid rgba(235, 208, 130, 0.52);
+      border-radius: 30px;
+      padding: clamp(24px, 5vw, 36px);
+      text-align: center;
+      color: #fff6ee;
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.55);
+    }
+
+    .intro-card h1 {
+      font-size: clamp(1.65rem, 4.5vw, 2.2rem);
+      line-height: 1.2;
+      margin-bottom: 10px;
+      font-weight: 800;
+    }
+
+    .intro-card p {
+      color: #c7d5ea;
+      font-size: 0.98rem;
+      margin-bottom: 18px;
+    }
+
+    .playground-arena {
+      position: relative;
+      height: 146px;
+      border-radius: 22px;
+      background: radial-gradient(circle at 50% 45%, rgba(255, 158, 117, 0.16), rgba(9, 20, 38, 0.78));
+      border: 1.5px dashed rgba(235, 208, 130, 0.42);
+      margin-bottom: 16px;
+      overflow: hidden;
+    }
+
+    .play-heart-btn {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      border: 2px solid var(--accent-2);
+      background: radial-gradient(circle at 30% 30%, #ffd8c4, #e67343);
+      font-size: 1.85rem;
+      cursor: pointer;
+      box-shadow: 0 10px 24px rgba(230, 115, 67, 0.4);
+      transition: left 0.25s ease, top 0.25s ease, transform 0.16s ease;
+    }
+
+    .meter-track {
+      height: 10px;
+      width: 100%;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+
+    .meter-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2), #5ca0ff);
+      transition: width 0.25s ease;
+    }
+
+    .intro-status {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--accent-2);
+      min-height: 24px;
+      margin-bottom: 18px;
+    }
+
+    .intro-cta-row {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    /* Clean Breathing Top Bar */
+    .top-bar {
+      position: relative;
+      z-index: 20;
+      max-width: 720px;
+      margin: 18px auto 0;
+      padding: 14px 18px;
+      border-radius: 24px;
+      background: var(--card-bg);
+      border: 1.5px solid var(--border);
+      box-shadow: var(--shadow);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      backdrop-filter: blur(14px);
+    }
+
+    .brand-mark {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 0.98rem;
+      color: var(--deep);
+    }
+
+    .dots { display: inline-flex; gap: 4px; }
+    .dots i { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+
+    .controls-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .theme-btn {
+      min-height: 36px;
+      border: 1.5px solid var(--border);
+      background: var(--soft-box);
+      color: var(--deep);
+      font-family: var(--font-main);
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 7px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: transform 0.18s ease, background 0.25s ease;
+    }
+
+    .theme-btn:hover { transform: translateY(-1px); }
+    .theme-btn.active {
+      background: var(--accent);
+      color: #10203a;
+      border-color: var(--accent);
+    }
+    body.theme-peach .theme-btn.active,
+    body.theme-gold .theme-btn.active { color: #fff; }
+
+    .audio-pill {
+      min-height: 36px;
+      border: 1.5px solid var(--accent-2);
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #0e1c33;
+      font-family: var(--font-main);
+      font-size: 0.8rem;
+      font-weight: 800;
+      padding: 7px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .spin { display: inline-block; }
+    .spin.on { animation: rot360 3.6s linear infinite; }
+    @keyframes rot360 { to { transform: rotate(360deg); } }
+
+    /* Dedicated Page Selector Pills */
+    .page-nav-bar {
+      position: relative;
+      z-index: 15;
+      max-width: 720px;
+      margin: 14px auto 0;
+      padding: 10px 14px;
+      border-radius: 20px;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .page-nav-bar::-webkit-scrollbar { display: none; }
+
+    .page-tab {
+      flex: 1 0 auto;
+      min-height: 38px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--soft-box);
+      color: var(--ink-soft);
+      font-family: var(--font-main);
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .page-tab.active {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #0e1c33;
+      border-color: transparent;
+    }
+    body.theme-peach .page-tab.active,
+    body.theme-gold .page-tab.active { color: #fff; }
+
+    .stage {
+      position: relative;
+      z-index: 10;
+      max-width: 720px;
+      margin: 18px auto 60px;
+      padding: 0 16px;
+    }
+
+    .page-card {
+      display: none;
+      background: var(--card-bg);
+      backdrop-filter: blur(14px);
+      border: 2px solid var(--border);
+      border-radius: 32px;
+      padding: clamp(26px, 5.5vw, 44px);
+      box-shadow: var(--shadow);
+    }
+
+    .page-card.active {
+      display: block;
+      animation: fadeSlide 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .pill-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--soft-box);
+      border: 1px solid var(--border);
+      color: var(--accent-2);
+      margin-bottom: 14px;
+    }
+
+    .page-title {
+      font-size: clamp(1.7rem, 4.5vw, 2.35rem);
+      line-height: 1.2;
+      font-weight: 800;
+      color: var(--deep);
+      margin-bottom: 12px;
+    }
+
+    .page-sub {
+      font-size: 1.02rem;
+      color: var(--ink-soft);
+      margin-bottom: 22px;
+    }
+
+    .hero-box { text-align: center; }
+
+    .avatar-ring {
+      width: 126px;
+      height: 126px;
+      margin: 0 auto 18px;
+      border-radius: 50%;
+      padding: 4px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2), #4b8be0);
+      cursor: pointer;
+    }
+
+    .avatar-ring img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 50%;
+      display: block;
+      border: 3px solid var(--page-bg);
+    }
+
+    .clock-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      max-width: 470px;
+      margin: 18px auto 16px;
+    }
+
+    .clock-tile {
+      padding: 12px 8px;
+      border-radius: 18px;
+      background: var(--soft-box);
+      border: 1px solid var(--border);
+    }
+
+    .clock-val {
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: var(--accent);
+      line-height: 1.1;
+    }
+
+    .clock-lbl {
+      font-size: 0.72rem;
+      color: var(--ink-soft);
+      font-weight: 700;
+    }
+
+    .feb12-chip {
+      display: inline-block;
+      margin-bottom: 22px;
+      padding: 9px 18px;
+      border-radius: 999px;
+      background: var(--soft-box);
+      border: 1.5px solid var(--accent-2);
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: var(--accent-2);
+    }
+
+    .letter-panel {
+      background: var(--soft-box);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 22px;
+      margin-bottom: 20px;
+    }
+
+    .letter-panel p {
+      font-size: 1.03rem;
+      margin-bottom: 14px;
+    }
+    .letter-panel p:last-child { margin-bottom: 0; }
+
+    .month-pills {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 18px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+    }
+
+    .month-btn {
+      flex: 0 0 auto;
+      min-height: 36px;
+      padding: 7px 13px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border);
+      background: var(--soft-box);
+      color: var(--deep);
+      font-family: var(--font-main);
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .month-btn.active {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #0e1c33;
+      border-color: transparent;
+    }
+    body.theme-peach .month-btn.active,
+    body.theme-gold .month-btn.active { color: #fff; }
+
+    .journey-spotlight {
+      background: linear-gradient(155deg, color-mix(in srgb, var(--accent) 12%, var(--soft-box)), var(--soft-box));
+      border: 1.5px solid var(--accent-2);
+      border-radius: 24px;
+      padding: 22px;
+      margin-bottom: 18px;
+    }
+
+    .journey-vibe {
+      display: inline-block;
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+
+    .journey-card-title {
+      font-size: 1.32rem;
+      font-weight: 800;
+      color: var(--deep);
+      margin-bottom: 10px;
+    }
+
+    .journey-story {
+      font-size: 1.02rem;
+      color: var(--ink);
+      margin-bottom: 18px;
+    }
+
+    .journey-step-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .devotion-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .devotion-card {
+      width: 100%;
+      text-align: left;
+      padding: 16px 18px;
+      border-radius: 20px;
+      border: 1.5px solid var(--border);
+      background: var(--soft-box);
+      color: var(--deep);
+      font-family: var(--font-main);
+      cursor: pointer;
+    }
+
+    .devotion-card.revealed {
+      border-color: var(--accent);
+      background: color-mix(in srgb, var(--accent) 13%, var(--soft-box));
+    }
+
+    .devotion-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 0.96rem;
+    }
+
+    .devotion-body {
+      display: none;
+      margin-top: 10px;
+      font-size: 0.96rem;
+      color: var(--ink);
+      font-weight: 500;
+    }
+
+    .devotion-card.revealed .devotion-body { display: block; }
+
+    .poem-box {
+      background: linear-gradient(145deg, rgba(255, 158, 117, 0.14), rgba(235, 208, 130, 0.12));
+      border: 1.5px solid var(--accent-2);
+      border-radius: 22px;
+      padding: 22px;
+      margin-bottom: 18px;
+    }
+
+    .poem-section-tag {
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: var(--accent);
+      margin-bottom: 10px;
+      display: block;
+    }
+
+    .poem-line {
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: var(--deep);
+      margin-bottom: 8px;
+    }
+
+    .stanza-pills {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .stanza-btn {
+      min-height: 36px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border);
+      background: var(--soft-box);
+      color: var(--deep);
+      font-family: var(--font-main);
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .stanza-btn.active {
+      background: var(--accent);
+      color: #10203a;
+      border-color: var(--accent);
+    }
+    body.theme-peach .stanza-btn.active,
+    body.theme-gold .stanza-btn.active { color: #fff; }
+
+    .photo-stage {
+      border-radius: 22px;
+      overflow: hidden;
+      border: 2px solid var(--accent-2);
+      aspect-ratio: 4 / 3.4;
+      background: rgba(0, 0, 0, 0.25);
+      margin-bottom: 14px;
+      cursor: pointer;
+    }
+
+    .photo-stage img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 20%;
+      display: block;
+    }
+
+    .num-row {
+      display: flex;
+      justify-content: center;
+      gap: 7px;
+      margin: 14px 0 12px;
+      flex-wrap: wrap;
+    }
+
+    .num-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 1.5px solid var(--border);
+      background: var(--soft-box);
+      color: var(--deep);
+      font-family: var(--font-main);
+      font-size: 0.76rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .num-btn.active {
+      background: var(--accent);
+      color: #10203a;
+      border-color: var(--accent);
+    }
+    body.theme-peach .num-btn.active,
+    body.theme-gold .num-btn.active { color: #fff; }
+
+    .photo-step-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-top: 12px;
+      flex-wrap: wrap;
+    }
+
+    .qa-block {
+      background: var(--soft-box);
+      border: 1.5px solid var(--border);
+      border-radius: 22px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+
+    .qa-label {
+      display: block;
+      font-weight: 800;
+      font-size: 0.98rem;
+      color: var(--deep);
+      margin-bottom: 4px;
+    }
+
+    .qa-hint {
+      font-size: 0.84rem;
+      color: var(--ink-soft);
+      margin-bottom: 10px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .input-box,
+    .area-box,
+    .qa-box {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 1.5px solid var(--border);
+      background: var(--soft-box);
+      color: var(--ink);
+      font-family: var(--font-main);
+      font-size: 0.95rem;
+    }
+
+    .qa-box { min-height: 84px; resize: vertical; }
+    .area-box { min-height: 112px; resize: vertical; margin-bottom: 14px; }
+
+    .finale-stage {
+      position: relative;
+      min-height: 340px;
+      border-radius: 24px;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 50%, rgba(255, 158, 117, 0.2), rgba(7, 15, 29, 0.88));
+      border: 2px solid var(--accent-2);
+      margin: 18px 0 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+    }
+
+    .race-photo {
+      position: absolute;
+      width: 82px;
+      height: 82px;
+      object-fit: cover;
+      object-position: center 20%;
+      border-radius: 16px;
+      border: 2px solid var(--accent-2);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .race-photo.from-left { animation: raceFromLeft 3.6s ease-in-out infinite; }
+    .race-photo.from-right { animation: raceFromRight 3.6s ease-in-out infinite; }
+    .race-photo.from-top { animation: raceFromTop 3.6s ease-in-out infinite; }
+    .race-photo.from-bottom { animation: raceFromBottom 3.6s ease-in-out infinite; }
+
+    @keyframes raceFromLeft {
+      0% { left: -95px; top: 14%; transform: rotate(-16deg) scale(0.8); opacity: 0; }
+      20% { opacity: 0.95; }
+      55% { left: 68%; top: 18%; transform: rotate(10deg) scale(1.06); opacity: 0.95; }
+      100% { left: 108%; top: 12%; transform: rotate(18deg) scale(0.8); opacity: 0; }
+    }
+
+    @keyframes raceFromRight {
+      0% { left: 108%; top: 68%; transform: rotate(16deg) scale(0.8); opacity: 0; }
+      20% { opacity: 0.95; }
+      55% { left: 16%; top: 64%; transform: rotate(-10deg) scale(1.06); opacity: 0.95; }
+      100% { left: -95px; top: 72%; transform: rotate(-18deg) scale(0.8); opacity: 0; }
+    }
+
+    @keyframes raceFromTop {
+      0% { left: 24%; top: -95px; transform: rotate(12deg) scale(0.82); opacity: 0; }
+      20% { opacity: 0.92; }
+      55% { left: 28%; top: 66%; transform: rotate(-8deg) scale(1.04); opacity: 0.92; }
+      100% { left: 22%; top: 108%; transform: rotate(-14deg) scale(0.82); opacity: 0; }
+    }
+
+    @keyframes raceFromBottom {
+      0% { left: 64%; top: 108%; transform: rotate(-12deg) scale(0.82); opacity: 0; }
+      20% { opacity: 0.92; }
+      55% { left: 62%; top: 12%; transform: rotate(9deg) scale(1.04); opacity: 0.92; }
+      100% { left: 66%; top: -95px; transform: rotate(15deg) scale(0.82); opacity: 0; }
+    }
+
+    .highlight-banner {
+      position: relative;
+      z-index: 5;
+      background: rgba(12, 26, 48, 0.88);
+      backdrop-filter: blur(10px);
+      border: 2px solid var(--accent-2);
+      border-radius: 24px;
+      padding: 24px 20px;
+      text-align: center;
+      max-width: 560px;
+      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.55);
+    }
+
+    .highlight-word {
+      font-size: clamp(1.35rem, 4.2vw, 2.05rem);
+      font-weight: 800;
+      line-height: 1.28;
+      color: var(--accent-2);
+      text-shadow: 0 4px 18px rgba(255, 158, 117, 0.35);
+    }
+
+    .nav-footer {
+      margin-top: 28px;
+      padding-top: 18px;
+      border-top: 1px dashed var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .btn-go {
+      min-height: 44px;
+      border: none;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #0e1c33;
+      font-family: var(--font-main);
+      font-weight: 800;
+      font-size: 0.94rem;
+      padding: 12px 22px;
+      border-radius: 999px;
+      cursor: pointer;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.22);
+      transition: transform 0.18s ease;
+    }
+    body.theme-peach .btn-go,
+    body.theme-gold .btn-go { color: #fff; }
+    .btn-go:hover { transform: translateY(-2px); }
+
+    .btn-back {
+      min-height: 42px;
+      border: 1.5px solid var(--border);
+      background: var(--soft-box);
+      color: var(--ink-soft);
+      font-family: var(--font-main);
+      font-weight: 700;
+      font-size: 0.88rem;
+      padding: 10px 18px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .btn-back:hover { color: var(--deep); }
+
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 3000;
+      background: rgba(5, 12, 24, 0.92);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .lightbox.open { display: flex; }
+    .lb-box {
+      max-width: 760px;
+      width: 100%;
+      background: #122544;
+      color: #fff6ee;
+      border-radius: 20px;
+      overflow: hidden;
+      border: 2px solid var(--accent-2);
+      position: relative;
+    }
+    .lb-box img {
+      width: 100%;
+      max-height: 70vh;
+      object-fit: contain;
+      background: #081222;
+      display: block;
+    }
+    .lb-x {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: none;
+      background: #fff;
+      color: #102647;
+      font-size: 1.25rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .lb-cap { padding: 14px 18px; }
+
+    @media (max-width: 600px) {
+      .clock-grid { grid-template-columns: repeat(2, 1fr); }
+      .form-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <canvas id="fx-canvas"></canvas>
+  <div class="emoji-sky" id="emojiSky" aria-hidden="true"></div>
+
+  <audio id="bgAudio" preload="auto" loop>
+    <source src="assets/audio/perfect-design.mp3" type="audio/mpeg" />
+  </audio>
+
+  <div class="intro-screen" id="introScreen">
+    <div class="intro-card">
+      <h1>Catch the Heart, Mi Reina <span class="pulse-heart">&#128149;</span></h1>
+      <p>Tap the heart to fill our love meter, then step into our pages with <em>Perfect Design</em> playing for you.</p>
+
+      <div class="playground-arena" id="playArena">
+        <button class="play-heart-btn" id="playHeartBtn" type="button" aria-label="Tap heart">&#127825;</button>
+      </div>
+
+      <div class="meter-track">
+        <div class="meter-bar" id="loveMeterBar"></div>
+      </div>
+      <div class="intro-status" id="introStatus">Tap the heart 3 times to fill our love meter &#10024;</div>
+
+      <div class="intro-cta-row">
+        <button class="btn-go" id="enterMainBtn" type="button">&#127926; Play Song &amp; Enter &#128149;</button>
+        <button class="btn-back" id="skipIntroBtn" type="button" style="color:#fff6ee;">Enter Page 1 &#8594;</button>
+      </div>
+    </div>
+  </div>
+
+  <header class="top-bar">
+    <div class="brand-mark">
+      <span class="dots">
+        <i style="background:#ff9c73"></i>
+        <i style="background:#e5be49"></i>
+        <i style="background:#2d6bc2"></i>
+      </span>
+      <span>Mi Reina <span class="pulse-heart">&#128149;</span></span>
+    </div>
+
+    <div class="controls-group">
+      <button class="theme-btn active" id="btnNight" type="button" onclick="applyTheme('', this, true)">&#127769; Night Glow</button>
+      <button class="theme-btn" id="btnPeach" type="button" onclick="applyTheme('theme-peach', this, true)">&#127825; Peach &amp; Gold</button>
+      <button class="theme-btn" id="btnBlue" type="button" onclick="applyTheme('theme-blue', this, true)">&#128153; My Blue</button>
+      <button class="theme-btn" id="btnGold" type="button" onclick="applyTheme('theme-gold', this, true)">&#128155; Warm Gold</button>
+      <button class="audio-pill" id="audioBtn" type="button">
+        <span class="spin on" id="audioSpin">&#127925;</span>
+        <span id="audioBtnLabel">Pause Song</span>
+      </button>
+    </div>
+  </header>
+
+  <nav class="page-nav-bar" aria-label="Pages">
+    <button class="page-tab active" data-tab="1" type="button" onclick="goPage(1)">1 &#183; Welcome &#128149;</button>
+    <button class="page-tab" data-tab="2" type="button" onclick="goPage(2)">2 &#183; My Note &#128140;</button>
+    <button class="page-tab" data-tab="3" type="button" onclick="goPage(3)">3 &#183; Our Year &#128467;&#65039;</button>
+    <button class="page-tab" data-tab="4" type="button" onclick="goPage(4)">4 &#183; Why You &#128081;</button>
+    <button class="page-tab" data-tab="5" type="button" onclick="goPage(5)">5 &#183; Just You &amp; Me &#10024;</button>
+    <button class="page-tab" data-tab="6" type="button" onclick="goPage(6)">6 &#183; 16 Photos &#128248;</button>
+    <button class="page-tab" data-tab="7" type="button" onclick="goPage(7)">7 &#183; Heart Q&amp;A &#128172;</button>
+    <button class="page-tab" data-tab="8" type="button" onclick="goPage(8)">8 &#183; Final Note &#128141;</button>
+  </nav>
+
+  <main class="stage">
+
+    <section class="page-card active" data-page="1">
+      <div class="hero-box">
+        <div class="avatar-ring" onclick="burst(65)" title="Tap for sparkles!">
+          <img id="heroAvatarImg" src="assets/photos/09-studio-blue.jpg" alt="Andanje and Celestine" />
+        </div>
+        <div class="pill-tag"><span class="pulse-heart">&#128149;</span> Page 1 &#183; You Are The Best Thing That Ever Happened To Me</div>
+        <h1 class="page-title">Happy Anniversary, Mi Reina</h1>
+        <p class="page-sub">
+          Out of everyone in the world, you are the best thing that has ever happened to me, my first thought, my home, and my only choice.
+        </p>
+
+        <div class="clock-grid">
+          <div class="clock-tile"><div class="clock-val" id="cDays">0</div><div class="clock-lbl">Days Since Yes</div></div>
+          <div class="clock-tile"><div class="clock-val" id="cHours">00</div><div class="clock-lbl">Hours</div></div>
+          <div class="clock-tile"><div class="clock-val" id="cMins">00</div><div class="clock-lbl">Minutes</div></div>
+          <div class="clock-tile"><div class="clock-val" id="cSecs">00</div><div class="clock-lbl">Seconds</div></div>
+        </div>
+
+        <div class="feb12-chip" id="feb12Chip">&#128141; Counting down to February 12, 2028 &#183; Mrs. Andanje</div>
+
+        <div>
+          <button class="btn-go" type="button" onclick="goPage(2)">Open Page 2: My Note to You &#8594;</button>
+        </div>
+      </div>
+
+      <div class="nav-footer">
+        <span style="font-size:0.82rem; font-weight:800; color:var(--ink-soft);">Page 1 of 8</span>
+        <button class="btn-go" type="button" onclick="goPage(2)">Next: My Note &#8594;</button>
+      </div>
+    </section>
+
+    <section class="page-card" data-page="2">
+      <div class="pill-tag">&#128140; Page 2 &#183; Straight From My Heart</div>
+      <h2 class="page-title">Hey My Reina, My Vumi <span class="pulse-heart">&#128149;</span></h2>
+
+      <div class="letter-panel">
+        <p>
+          From our first talks after Alumni Sunday at KU on 9th February, to finding every excuse to see you in Mombasa in July, to waiting and praying until you sent me that email on 23rd December at 2:33 PM, loving you has been the sweetest thing in my life &#129782;&#10024;
+        </p>
+        <p>
+          When the door closes behind us, you are my best friend, my closest person, and the softest place I land after a long day &#127825;&#128153;
+        </p>
+        <p>
+          I love your shy glances, your warmth on cold nights, how helpful and supportive you are, and how fast we make things right when we disagree. Counting down toward February 12, 2028 and waking up beside my future Mrs. Andanje makes me smile every single day &#128141;&#128155;
+        </p>
+      </div>
+
+      <div class="nav-footer">
+        <button class="btn-back" type="button" onclick="goPage(1)">&#8592; Previous</button>
+        <span style="font-size:0.82rem; font-weight:800; color:var(--ink-soft);">Page 2 of 8</span>
+        <button class="btn-go" type="button" onclick="goPage(3)">Next: Our Year &#8594;</button>
+      </div>
+    </section>
+
+    <section class="page-card" data-page="3">
+      <div class="pill-tag"><span class="float-spark">&#128467;&#65039;</span> Page 3 &#183; November to December</div>
+      <h2 class="page-title">Our Journey Through The Year</h2>
+      <p class="page-sub">
+        Pick a month pill or step chapter by chapter to relive our sweet moments across the year.
+      </p>
+
+      <div class="month-pills" id="monthPills"></div>
+
+      <div class="journey-spotlight">
+        <div class="journey-vibe" id="jVibe"></div>
+        <h3 class="journey-card-title" id="jTitle"></h3>
+        <p class="journey-story" id="jStory"></p>
+        <div class="journey-step-bar">
+          <button class="btn-back" type="button" onclick="stepMonth(-1)">&#8249; Prev Month</button>
+          <span id="jCounter" style="font-size:0.82rem; font-weight:800; color:var(--accent-2);"></span>
+          <button class="btn-back" type="button" onclick="stepMonth(1)">Next Month &#8250;</button>
+        </div>
+      </div>
+
+      <div class="nav-footer">
+        <button class="btn-back" type="button" onclick="goPage(2)">&#8592; Previous</button>
+        <span style="font-size:0.82rem; font-weight:800; color:var(--ink-soft);">Page 3 of 8</span>
+        <button class="btn-go" type="button" onclick="goPage(4)">Next: Why You &#8594;</button>
+      </div>
+    </section>
+
+    <section class="page-card" data-page="4">
+      <div class="pill-tag">&#128081; Page 4 &#183; Only You</div>
+      <h2 class="page-title">You Are The Best Thing That Ever Happened To Me <span class="pulse-heart">&#128149;</span></h2>
+      <p class="page-sub">
+        Tap each card below to open what my heart feels for you.
+      </p>
+
+      <div class="devotion-grid">
+        <button class="devotion-card" type="button" onclick="toggleDevotion(this)">
+          <div class="devotion-head">
+            <span>&#128081; #1 On My Gratitude List</span>
+            <span>Tap to open &#10024;</span>
+          </div>
+          <p class="devotion-body">
+            When I list everything God has blessed me with, you come first, not beside anyone else, not in a crowd, just you, Mi Reina.
+          </p>
+        </button>
+
+        <button class="devotion-card" type="button" onclick="toggleDevotion(this)">
+          <div class="devotion-head">
+            <span>&#127825; From Celyana &amp; Little Yanna to Mi Reina</span>
+            <span>Tap to open &#10024;</span>
+          </div>
+          <p class="devotion-body">
+            Every name I have loved calling you, from Celyana and Little Yanna to Mi Reina and My Vumi, has only pulled you deeper into my heart.
+          </p>
+        </button>
+
+        <button class="devotion-card" type="button" onclick="toggleDevotion(this)">
+          <div class="devotion-head">
+            <span>&#128153; The Peace Behind Every Closed Door</span>
+            <span>Tap to open &#10024;</span>
+          </div>
+          <p class="devotion-body">
+            After long days, cold nights, and busy shifts, you are my best friend, my closest person, and the softest place I ever land.
+          </p>
+        </button>
+
+        <button class="devotion-card" type="button" onclick="toggleDevotion(this)">
+          <div class="devotion-head">
+            <span>&#128141; Walking Toward February 12, 2028</span>
+            <span>Tap to open &#10024;</span>
+          </div>
+          <p class="devotion-body">
+            Since 23rd December at 2:33 PM, choosing you has felt right in my spirit, and I cannot wait to call you Mrs. Andanje on February 12, 2028.
+          </p>
+        </button>
+      </div>
+
+      <div class="nav-footer">
+        <button class="btn-back" type="button" onclick="goPage(3)">&#8592; Previous</button>
+        <span style="font-size:0.82rem; font-weight:800; color:var(--ink-soft);">Page 4 of 8</span>
+        <button class="btn-go" type="button" onclick="goPage(5)">Next: Just You &amp; Me &#8594;</button>
+      </div>
+    </section>
+
+    <section class="page-card" data-page="5">
+      <div class="pill-tag"><span class="pulse-heart">&#10024;</span> Page 5 &#183; Just You And Me &amp; Our Emails</div>
+      <h2 class="page-title">Just You &amp; Me &#128149;</h2>
+      <p class="page-sub">
+        Explore the poem section by section so every line lands, or open our Dec 23 Yes and June 2026 emails and responses.
+      </p>
+
+      <div class="stanza-pills">
+        <button class="stanza-btn active" id="stanza1Btn" type="button" onclick="showPoemStanza(1)">Section 1 &#183; Soft Light</button>
+        <button class="stanza-btn" id="stanza2Btn" type="button" onclick="showPoemStanza(2)">Section 2 &#183; Only You</button>
+        <button class="stanza-btn" id="stanza3Btn" type="button" onclick="showPoemStanza(3)">Section 3 &#183; Toward 2028</button>
+        <button class="theme-btn" id="tabDecBtn" type="button" onclick="showLetter('dec')">Dec 23 Yes &amp; Reply</button>
+        <button class="theme-btn" id="tabJunBtn" type="button" onclick="showLetter('jun')">Jun 2026 Love &amp; Reply</button>
+      </div>
+
+      <div id="poemStanza1" class="poem-box">
+        <span class="poem-section-tag">&#127800; Section 1 of 3 &#183; When Everything Goes Quiet</span>
+        <p class="poem-line">When the noise outside fades away, &#127800;</p>
+        <p class="poem-line">It is just you and me in the soft light of day &#128155;</p>
+        <p class="poem-line">No crowd between us, no rush, no disguise,</p>
+        <p class="poem-line">Just my heart finding peace every time I see your eyes &#128149;</p>
+      </div>
+
+      <div id="poemStanza2" class="poem-box" style="display:none;">
+        <span class="poem-section-tag">&#129782; Section 2 of 3 &#183; Nobody Else In My Heart</span>
+        <p class="poem-line">Through every season, every shift, every mile, &#129782;</p>
+        <p class="poem-line">It is just you and me and that shy little smile &#128153;</p>
+        <p class="poem-line">You are the best thing that has ever happened to me,</p>
+        <p class="poem-line">My Vumi, my queen, my forever melody &#128081;&#10024;</p>
+      </div>
+
+      <div id="poemStanza3" class="poem-box" style="display:none;">
+        <span class="poem-section-tag">&#128141; Section 3 of 3 &#183; Side By Side Into Forever</span>
+        <p class="poem-line">Past every road we have walked side by side, &#128141;</p>
+        <p class="poem-line">It is just you and me with nowhere left to hide</p>
+        <p class="poem-line">Counting every step to February 12, 2028,</p>
+        <p class="poem-line">My one and only love, my future Mrs. Andanje &#128155;&#128149;</p>
+      </div>
+
+      <div id="boxDec" class="letter-panel" style="display:none;">
+        <p style="font-weight:800; color:var(--accent);">Celestine Vumilia (Saying Yes) &#183; Tue, Dec 23, 2025 &#183; 14:33</p>
+        <p>
+          Hey Love, I have been thinking about you and I have found many reasons to say Yes. You are kind, loving, transparent and respectful. Yes, I want you to walk me down the aisle, to wed you, to be your wife and mother to your kids, not only accepting to be girlfriend but future wife also. Please, I am trusting you with my fragile heart, don't heartbreak me. I love &#128149;
+        </p>
+        <p style="font-weight:800; color:var(--accent-2); margin-top:12px;">Andanje (Response) &#183; Tue, Dec 23, 2025 &#183; 15:02</p>
+        <p>
+          Thank you for choosing me and trusting me with your heart. I love deeply and honestly, I choose one person, and I promise effort, faithfulness, and intention. I choose you too &#128153;
+        </p>
+      </div>
+
+      <div id="boxJun" class="letter-panel" style="display:none;">
+        <p style="font-weight:800; color:var(--accent);">Andanje (My Love Note) &#183; Tue, Jun 23, 2026</p>
+        <p>
+          Babe, when I think about my future, I don't see houses, cars, or success first but I see you. You feel like home, wueeeh you are a gem babe, and I want to spend the rest of my life loving you &#128153;
+        </p>
+        <p style="font-weight:800; color:var(--accent-2); margin-top:12px;">Celestine Vumilia (Response) &#183; Wed, Jun 24, 2026</p>
+        <p>
+          Dear Love, I'm glad to have you and thank you for your affirmative words everyday. I know you will make the best husband and the best dad to our kids. Again thank you Love &#128149;
+        </p>
+      </div>
+
+      <div class="nav-footer">
+        <button class="btn-back" type="button" onclick="goPage(4)">&#8592; Previous</button>
+        <span style="font-size:0.82rem; font-weight:800; color:var(--ink-soft);">Page 5 of 8</span>
+        <button class="btn-go" type="button" onclick="goPage(6)">Next: 16 Photos &#8594;</button>
+      </div>
+    </section>
+
+    <section class="page-card" data-page="6">
+      <div class="pill-tag">&#128248; Page 6 &#183; 16 Memories at Your Own Pace</div>
+      <h2 class="page-title" id="picTitle">That Smile That Melts Me &#128149;</h2>
+      <p class="page-sub" id="picDate" style="margin-bottom:10px; font-weight:800; color:var(--accent);"></p>
+
+      <div class="photo-stage" id="picStageBox" title="Tap to zoom">
+        <img id="picImg" src="assets/photos/01-sketch-nov23.jpg" alt="Memory" />
+      </div>
+
+      <p class="page-sub" id="picDesc" style="margin-bottom:10px;"></p>
+
+      <div class="num-row" id="picNumRow"></div>
+
+      <div class="photo-step-row">
+        <button class="btn-back" type="button" onclick="stepPic(-1)">&#8249; Previous Photo</button>
+        <span style="font-size:0.8rem; font-weight:700; color:var(--ink-soft);">Tap photo to zoom</span>
+        <button class="btn-back" type="button" onclick="stepPic(1)">Next Photo &#8250;</button>
+      </div>
+
+      <div class="nav-footer">
+        <button class="btn-back" type="button" onclick="goPage(5)">&#8592; Previous</button>
+        <span style="font-size:0.82rem; font-weight:800; color:var(--ink-soft);">Page 6 of 8</span>
+        <button class="btn-go" type="button" onclick="goPage(7)">Next: Heart Q&amp;A &#8594;</button>
+      </div>
+    </section>
+
+    <section class="page-card" data-page="7">
+      <div class="pill-tag">&#128172; Page 7 &#183; Our Heart Audit &amp; Your Voice</div>
+      <h2 class="page-title">Speak From Your Heart, Mi Reina <span class="pulse-heart">&#128149;</span></h2>
+      <p class="page-sub">
+        Answer whatever moves you across all 8 prompts, write freely, and send it straight to my email &#9993;&#65039;&#10024;
+      </p>
+
+      <form id="heartAuditForm">
+        <div class="form-grid">
+          <input class="input-box" id="senderName" type="text" value="Celestine (Mi Reina)" required />
+          <input class="input-box" id="msgSubject" type="text" value="Our Anniversary 8-Question Heart Q&amp;A &#183; Mi Reina &#128149;" required />
+        </div>
+
+        <div class="qa-block">
+          <label class="qa-label" for="q1">1. What were your best 3&#8211;4 moments since you said yes?</label>
+          <p class="qa-hint">Share your favorite 3 or 4 moments since 23rd December at 2:33 PM.</p>
+          <textarea class="qa-box" id="q1" placeholder="My best 3&#8211;4 moments since saying yes were..."></textarea>
+        </div>
+
+        <div class="qa-block">
+          <label class="qa-label" for="q2">2. Which 4 characters/traits in me were you impressed with and feel I should maintain?</label>
+          <p class="qa-hint">Tell me 4 things you've seen in me that you genuinely love and want me to hold onto.</p>
+          <textarea class="qa-box" id="q2" placeholder="The 4 characters/traits I want you to maintain are..."></textarea>
+        </div>
+
+        <div class="qa-block">
+          <label class="qa-label" for="q3">3. Where do you feel I still have a long way to work on?</label>
+          <p class="qa-hint">Be honest with love, where do you see room for me to grow?</p>
+          <textarea class="qa-box" id="q3" placeholder="Where I feel you still have a long way to work on..."></textarea>
+        </div>
+
+        <div class="qa-block">
+          <label class="qa-label" for="q4">4. Which behavior or habit do you think I should work on?</label>
+          <p class="qa-hint">Any habit, reaction, or pattern you'd love for me to improve.</p>
+          <textarea class="qa-box" id="q4" placeholder="The behavior or habit I think you should work on..."></textarea>
+        </div>
+
+        <div class="qa-block">
+          <label class="qa-label" for="q5">5. Looking into the future, what do you think we should focus on more?</label>
+          <p class="qa-hint">What should we pour more energy into as we build toward February 12, 2028 and beyond?</p>
+          <textarea class="qa-box" id="q5" placeholder="Looking into the future, we should focus more on..."></textarea>
+        </div>
+
+        <div class="qa-block">
+          <label class="qa-label" for="q6">6. When do you feel most loved and safe with me?</label>
+          <p class="qa-hint">What little gesture, tone, or moment makes you feel closest to my heart?</p>
+          <textarea class="qa-box" id="q6" placeholder="I feel most loved and safe with you when..."></textarea>
+        </div>
+
+        <div class="qa-block">
+          <label class="qa-label" for="q7">7. How can we handle hard days or misunderstandings even better together?</label>
+          <p class="qa-hint">What helps us reconnect fastest when we are tired, stressed, or not seeing eye to eye?</p>
+          <textarea class="qa-box" id="q7" placeholder="When hard days or misunderstandings come, we can do even better by..."></textarea>
+        </div>
+
+        <div class="qa-block">
+          <label class="qa-label" for="msgBody">8. Write your mind freely from your heart, babe</label>
+          <p class="qa-hint">Anything else on your heart goes straight into your email to me.</p>
+          <textarea class="area-box" id="msgBody" placeholder="Write everything from your heart here, Mi Reina..." required></textarea>
+        </div>
+
+        <div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap;">
+          <button class="btn-go" type="submit">&#9993;&#65039; Send All 8 Answers via Email</button>
+          <button class="btn-back" id="copyAddrBtn" type="button">Copy My Email</button>
+          <span id="sendStatus" style="font-size:0.86rem; font-weight:800; color:var(--accent);"></span>
+        </div>
+      </form>
+
+      <div class="nav-footer">
+        <button class="btn-back" type="button" onclick="goPage(6)">&#8592; Previous</button>
+        <span style="font-size:0.82rem; font-weight:800; color:var(--ink-soft);">Page 7 of 8</span>
+        <button class="btn-go" type="button" onclick="goPage(8)">Next: Final Note &#8594;</button>
+      </div>
+    </section>
+
+    <section class="page-card" data-page="8">
+      <div class="pill-tag"><span class="pulse-heart">&#128141;</span> Page 8 &#183; For You, Today &amp; Toward February 12, 2028</div>
+      <h2 class="page-title">For You, Today &amp; Toward February 12, 2028</h2>
+
+      <div class="letter-panel">
+        <p>
+          From walking in the sun looking for bedsitters and joking about Lorna and scarf conditions to sitting side by side through late rides, night shifts, power cuts, and real talks, you have turned ordinary days into memories I hold onto like treasure. Out of every woman in the world, you are the best thing that has ever happened to me, my Vumi, and the one person my heart keeps choosing without hesitation.
+        </p>
+        <p>
+          As we keep growing, listening to each other, and building step by step toward February 12, 2028, I want you to feel how deeply you are loved, protected, and wanted every single day. No matter what comes our way, walking into our future with you as my best friend and future Mrs. Andanje is the greatest joy of my life.
+        </p>
+      </div>
+
+      <div class="finale-stage" id="finaleStage">
+        <div class="highlight-banner">
+          <div style="font-size:1.35rem; margin-bottom:8px;">
+            <span class="pulse-heart">&#128149;</span>
+            <span class="float-spark">&#10024;</span>
+            &#127825; &#128081; &#128141; &#127800;
+            <span class="float-spark">&#127775;</span>
+            <span class="pulse-heart">&#128155;</span>
+          </div>
+          <div class="highlight-word">Happy anniversary my love from the bottom of my heart</div>
+        </div>
+      </div>
+
+      <div class="nav-footer">
+        <button class="btn-back" type="button" onclick="goPage(7)">&#8592; Previous</button>
+        <span style="font-size:0.82rem; font-weight:800; color:var(--ink-soft);">Page 8 of 8</span>
+        <button class="btn-go" type="button" onclick="goPage(1); burst(90)">Back to Start &#10024;</button>
+      </div>
+    </section>
+
+  </main>
+
+  <div class="lightbox" id="lightbox">
+    <div class="lb-box">
+      <button class="lb-x" id="lbClose" type="button">&times;</button>
+      <img id="lbImg" src="" alt="Full Photo" />
+      <div class="lb-cap">
+        <h4 id="lbTitle"></h4>
+        <p id="lbDesc" style="font-size:0.9rem; color:#c7d5ea; margin-top:4px;"></p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const MY_EMAIL = "okelloandanje14@gmail.com";
+
+    function applyTheme(cls, btn, manual = false) {
+      document.body.classList.remove("theme-peach", "theme-blue", "theme-gold");
+      if (cls) document.body.classList.add(cls);
+      document.querySelectorAll(".theme-btn").forEach((b) => {
+        if (b.onclick && b.onclick.toString().includes("applyTheme")) b.classList.remove("active");
+      });
+      if (btn) btn.classList.add("active");
+      else document.getElementById("btnNight").classList.add("active");
+      if (manual) burst(26);
+    }
+    window.applyTheme = applyTheme;
+
+    const pageCards = document.querySelectorAll(".page-card");
+    const pageTabs = document.querySelectorAll(".page-tab");
+
+    function goPage(num) {
+      pageCards.forEach((p) => p.classList.toggle("active", Number(p.dataset.page) === num));
+      pageTabs.forEach((t) => t.classList.toggle("active", Number(t.dataset.tab) === num));
+      applyTheme("", document.getElementById("btnNight"), false);
+      if (num === 8) burst(85);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+    window.goPage = goPage;
+
+    const bgAudio = document.getElementById("bgAudio");
+    const audioBtn = document.getElementById("audioBtn");
+    const audioSpin = document.getElementById("audioSpin");
+    const audioBtnLabel = document.getElementById("audioBtnLabel");
+
+    function syncAudio() {
+      const playing = !bgAudio.paused;
+      audioSpin.classList.toggle("on", playing);
+      audioBtnLabel.textContent = playing ? "Pause Song" : "Play Song";
+    }
+
+    async function startPerfectDesign() {
+      try {
+        if (bgAudio.paused) await bgAudio.play();
+      } catch (e) {}
+      syncAudio();
+    }
+
+    startPerfectDesign();
+    window.addEventListener("pointerdown", function unlockOnce() {
+      startPerfectDesign();
+      window.removeEventListener("pointerdown", unlockOnce);
+    }, { once: true });
+
+    audioBtn.addEventListener("click", async () => {
+      if (bgAudio.paused) await startPerfectDesign();
+      else bgAudio.pause();
+      syncAudio();
+    });
+
+    bgAudio.addEventListener("play", syncAudio);
+    bgAudio.addEventListener("pause", syncAudio);
+
+    const introScreen = document.getElementById("introScreen");
+    const playArena = document.getElementById("playArena");
+    const playHeartBtn = document.getElementById("playHeartBtn");
+    const loveMeterBar = document.getElementById("loveMeterBar");
+    const introStatus = document.getElementById("introStatus");
+    const heartEmojis = ["&#127825;", "&#128155;", "&#128153;", "&#128149;", "&#128081;", "&#128141;"];
+    let catches = 0;
+
+    function nudgeHeartInsideArena() {
+      const btnW = 68;
+      const btnH = 68;
+      const pad = 12;
+      const maxX = Math.max(pad, playArena.clientWidth - btnW - pad);
+      const maxY = Math.max(pad, playArena.clientHeight - btnH - pad);
+      const rx = pad + Math.random() * (maxX - pad);
+      const ry = pad + Math.random() * (maxY - pad);
+      playHeartBtn.style.transform = "none";
+      playHeartBtn.style.left = `${rx}px`;
+      playHeartBtn.style.top = `${ry}px`;
+    }
+
+    playHeartBtn.addEventListener("click", () => {
+      startPerfectDesign();
+      catches++;
+      const pct = Math.min(100, catches * 34);
+      loveMeterBar.style.width = `${pct}%`;
+      playHeartBtn.textContent = heartEmojis[catches % heartEmojis.length];
+      nudgeHeartInsideArena();
+      burst(24);
+      if (catches < 3) introStatus.textContent = `Nice catch ${catches}/3! Tap again, Mi Reina &#128149;`;
+      else introStatus.textContent = "Love meter full! Step right inside &#10024;";
+    });
+
+    document.getElementById("enterMainBtn").addEventListener("click", async () => {
+      await startPerfectDesign();
+      introScreen.classList.add("done");
+      goPage(1);
+      burst(75);
+    });
+
+    document.getElementById("skipIntroBtn").addEventListener("click", async () => {
+      await startPerfectDesign();
+      introScreen.classList.add("done");
+      goPage(1);
+    });
+
+    const JOURNEY = [{"month": "November", "title": "House Essentials, Scarf & Celyana", "vibe": "Early days, kamote & instant love", "story": "We started talking house essentials early, you joked you'd tell anyone asking about your scarf that you had a \"condition\", and I still remember \"kamote\", \"yangu sio wrong number\", and saving you as Celyana because from the start you felt like one of those rare girls you love almost instantly."}, {"month": "December", "title": "Bedsitters, Lorna & Silent Call", "vibe": "Heat walks, dealbreakers & Us team", "story": "You walked in the heat looking for bedsitters, knocked on gates when caretakers vanished, weighed 7.5k without tiles (plus a carpet) against 9k and 11k, and landed on the ultimate dealbreaker: \"choo kwa jikoni\" and \"mgeni ako choo unaflash\", right before \"Call me Lorna\", \"Us team\", and our 30-second silent call."}, {"month": "January", "title": "Getting The House & Rejuvenated Joy", "vibe": "Late rides, cooking & sufuria line", "story": "From those early house plans in November to actually getting the house in January, we found our rhythm through late rides, cooking together, your \"ni preparing, ukisema making unakaa we ndo sufuria\" line, and you telling me I rejuvenated your happiness in ways you can't fathom."}, {"month": "February", "title": "Cold Days, Power Cuts & Staying Close", "vibe": "Cramps, long shifts & errands", "story": "Even on cold days, power cuts, cramps, and exhausting shifts, we kept checking in, helping each other with work and errands, and staying close instead of pulling away."}, {"month": "March", "title": "Chekalai Funeral, Cosy & Night Shifts", "vibe": "Grandpa's funeral, cosy vs matatu & Gikomba", "story": "We went together to your grandpa's funeral in Chekalai, you taught me what \"cosy\" actually meant instead of a white-and-blue matatu, and we kept pushing through night shifts, power cuts, and Gikomba plans side by side."}, {"month": "April", "title": "April 10 & April 14 Birthdays", "vibe": "Card, birthday poem & wishes", "story": "We celebrated your birthday on the 10th with your card and birthday poem, and mine on the 14th with your wishes and our promises to choose each other again and again."}, {"month": "May", "title": "Cold Nights & 2027 December Dreams", "vibe": "Pneumonia care, planning & real care", "story": "You wouldn't let me stay out in the cold catching pneumonia, we joked about \"2027, December\" and planning things the right way, and you kept reminding me how much real care you bring into my days."}, {"month": "Jun 2026", "title": "Going Home Alone, Munene & Road Trips", "vibe": "Shopping list, Konza, Kimana & future", "story": "You went home alone when we weren't together yet, we still had our big shopping list moments and you calling me \"Munene\", and we had road moments past Konza and Kimana while talking honestly about building a future together."}, {"month": "July", "title": "Dessert, Tahmeed Save & Toothpaste", "vibe": "Ugali banter, saving 2k & mystery saga", "story": "You teased that ugali was the only food only for me to bring up \"dessert\", saved me from a fake Tahmeed booking site before 2k disappeared, and we got through the mouth/toothpaste mystery together."}, {"month": "August", "title": "Inyanya, Malenge & Team Talks", "vibe": "Shoe rack, ginger ndimu & honesty", "story": "Between \"Ndakhuyanza my inyanya\", \"Malenge\", \"abujubujubuju\", a wooden shoe rack from my fundi, and ginger/ndimu concoctions, we kept learning how to talk things through as a team."}, {"month": "September", "title": "Truth or Dare & Ten Oranges", "vibe": "Innocence, humility & Mombasa to Kikuyu", "story": "On our Truth or Dare night, I told you your innocence and humility first drew me in, you shared when your feelings started coming from Mombasa to Kikuyu, and we traded tea and ten-orange dares."}, {"month": "October", "title": "Busy Shifts, Tough Talks & Peace", "vibe": "Meals, health & protecting what we have", "story": "Even when busy shifts, power cuts, stress, and tough talks tested us, we kept coming back to check on each other's meals and health and protect our peace."}, {"month": "Nov 2026", "title": "Mombasa Trip & Bee / Honey", "vibe": "Coach 12 Seat 81, avocados & double-doubles", "story": "You went to your sister in Mombasa, riding the Madaraka Express (Coach 12, Seat 81), and even with the distance we stayed really close, joking about \"Bee\" and \"Honey\" and sharing avocados, double-doubles, and easy laughs."}, {"month": "Dec 2026", "title": "Celyana, Little Yanna & Mi Reina", "vibe": "#1 on my gratitude list from the start", "story": "Your name went from Celestine Vumilia to Celyana, Little Yanna, and Mi Reina, and out of everything I'm grateful to God for this year, you're still the first person on my list because loving you has felt so real from the beginning."}];
+    let curMonth = 0;
+    const monthPillsEl = document.getElementById("monthPills");
+
+    JOURNEY.forEach((item, i) => {
+      const pill = document.createElement("button");
+      pill.type = "button";
+      pill.className = "month-btn" + (i === 0 ? " active" : "");
+      pill.textContent = item.month;
+      pill.addEventListener("click", () => selectMonth(i));
+      monthPillsEl.appendChild(pill);
+    });
+
+    function selectMonth(idx) {
+      curMonth = (idx + JOURNEY.length) % JOURNEY.length;
+      const m = JOURNEY[curMonth];
+      document.getElementById("jVibe").textContent = `&#10024; ${m.month} &#183; ${m.vibe}`;
+      document.getElementById("jTitle").textContent = m.title;
+      document.getElementById("jStory").textContent = m.story;
+      document.getElementById("jCounter").textContent = `Chapter ${curMonth + 1} of ${JOURNEY.length}`;
+      document.querySelectorAll(".month-btn").forEach((b, i) => b.classList.toggle("active", i === curMonth));
+    }
+
+    function stepMonth(delta) {
+      selectMonth(curMonth + delta);
+    }
+    window.stepMonth = stepMonth;
+    selectMonth(0);
+
+    function toggleDevotion(card) {
+      card.classList.toggle("revealed");
+      const hint = card.querySelector(".devotion-head span:last-child");
+      if (hint) hint.textContent = card.classList.contains("revealed") ? "Opened &#128149;" : "Tap to open &#10024;";
+      burst(20);
+    }
+    window.toggleDevotion = toggleDevotion;
+
+    const emojiSky = document.getElementById("emojiSky");
+    const skySet = ["&#128149;", "&#127825;", "&#128155;", "&#128153;", "&#10024;", "&#128081;", "&#128141;", "&#127800;", "&#129782;", "&#127926;", "&#128330;&#65039;", "&#127775;", "&#128150;", "&#127801;"];
+    for (let i = 0; i < 20; i++) {
+      const el = document.createElement("span");
+      el.className = "sky-glyph";
+      el.textContent = skySet[i % skySet.length];
+      el.style.left = `${(i * 5.0 + (i % 2) * 1.6) % 95}%`;
+      el.style.animationDuration = `${9.5 + (i % 5) * 2.2}s`;
+      el.style.animationDelay = `${-(i * 1.45)}s`;
+      el.style.fontSize = `${1.05 + (i % 3) * 0.24}rem`;
+      emojiSky.appendChild(el);
+    }
+
+    const sinceMs = new Date("2025-12-23T14:33:00+03:00").getTime();
+    const weddingMs = new Date("2028-02-12T09:00:00+03:00").getTime();
+
+    function tickClocks() {
+      const nowMs = Date.now();
+      const diff = Math.max(0, nowMs - sinceMs);
+      document.getElementById("cDays").textContent = Math.floor(diff / 86400000).toLocaleString();
+      document.getElementById("cHours").textContent = String(Math.floor((diff / 3600000) % 24)).padStart(2, "0");
+      document.getElementById("cMins").textContent = String(Math.floor((diff / 60000) % 60)).padStart(2, "0");
+      document.getElementById("cSecs").textContent = String(Math.floor((diff / 1000) % 60)).padStart(2, "0");
+
+      const wDiff = Math.max(0, weddingMs - nowMs);
+      const wDays = Math.floor(wDiff / 86400000);
+      const wHrs = String(Math.floor((wDiff / 3600000) % 24)).padStart(2, "0");
+      const wMins = String(Math.floor((wDiff / 60000) % 60)).padStart(2, "0");
+      document.getElementById("feb12Chip").textContent =
+        `&#128141; ${wDays} days, ${wHrs}h ${wMins}m until February 12, 2028 &#183; Mrs. Andanje`;
+    }
+    tickClocks();
+    setInterval(tickClocks, 1000);
+
+    const MEMORIES = [{"path": "assets/photos/01-sketch-nov23.jpg", "date": "Nov 23, 2025 \u00b7 Early Days", "title": "That Smile That Melts Me \ud83d\udc95", "desc": "Drawn right around our early days of waiting, praying, and believing in fate over logic before you even said yes."}, {"path": "assets/photos/02-nov30-garden-smile.jpg", "date": "Nov 30, 2025 \u00b7 Teal & Crimson", "title": "Pure Sunshine by the Greenery \ud83c\udf38", "desc": "That genuine laugh out by the bushes that showed how easy it felt to smile around you."}, {"path": "assets/photos/03-dec21-almost-yes.jpg", "date": "Dec 21, 2025 \u00b7 Almost Yes", "title": "Leaning Right Into Home \ud83e\udef6", "desc": "Two days before your Tuesday afternoon email and right after Mumias and house hunting in the hot sun."}, {"path": "assets/photos/04-jan25-canopy.jpg", "date": "Jan 25, 2026 \u00b7 Under the Canopy", "title": "Easy Laughs Under the Trees \ud83c\udf3f", "desc": "Late rides, shared meals, and rejuvenated happiness early in the year."}, {"path": "assets/photos/05-feb15-flowers-smile.jpg", "date": "Feb 15, 2026 \u00b7 Roses & Care", "title": "Pink Roses & That Shy Glow \ud83c\udf39", "desc": "Showing up through cold weather, long shifts, and sweet little surprises."}, {"path": "assets/photos/06-apr09-royal-blue.jpg", "date": "Apr 9, 2025 \u00b7 Birthday Eve", "title": "Standing Tall in Royal Blue \ud83d\udc99", "desc": "Right before your April 10 birthday with effortless grace."}, {"path": "assets/photos/07-apr22-studio-warm.jpg", "date": "Apr 22, 2026 \u00b7 Golden Studio", "title": "Warm Studio Glow Together \u2728", "desc": "Cheek to cheek in warm golden brown light, my favorite kind of closeness."}, {"path": "assets/photos/08-apr22-studio-juice.jpg", "date": "Apr 22, 2026 \u00b7 Sipping & Dreaming", "title": "That Soft Upward Glance \ud83c\udf79", "desc": "Sipping juice with your bracelet on, looking like every prayer answered at once."}, {"path": "assets/photos/09-studio-blue.jpg", "date": "Apr 22, 2026 \u00b7 My Blue", "title": "Cheek to Cheek in My Blue \ud83d\udc99", "desc": "My favorite color behind the woman who is #1 on my gratitude list."}, {"path": "assets/photos/10-blue-jersey.jpg", "date": "Jul 14, 2026 \u00b7 Jersey Day", "title": "Mi Reina in Royal Blue \ud83d\udc51", "desc": "Looking so sweet in my blue jersey. You wear it better than anybody."}, {"path": "assets/photos/11-july-golden-1.jpg", "date": "Jul 26, 2026 \u00b7 Golden Hour", "title": "Sharp Banter & Shy Smile \ud83c\udf51", "desc": "From dessert debates to real saves, that shy smile gets me every time."}, {"path": "assets/photos/12-july-golden-2.jpg", "date": "Jul 26, 2026 \u00b7 Side by Side", "title": "My Best Friend & Closest Person \ud83d\udc9b", "desc": "Standing right beside me in the late afternoon sun, my home in human form."}, {"path": "assets/photos/13-jul26-heart-hands.jpg", "date": "Jul 26, 2026 \u00b7 Heart in the Sun", "title": "Our Heart Against the Red Earth \ud83e\udef6", "desc": "Two hands forming a heart, simple, honest, and ours."}, {"path": "assets/photos/14-sept-candid.jpg", "date": "Sep 12, 2026 \u00b7 Quiet Candid", "title": "Quietly Stealing My Heart \u2728", "desc": "Even when you are just looking down at your phone, you look so precious to me."}, {"path": "assets/photos/15-dec06-morning.jpg", "date": "Dec 6, 2026 \u00b7 Morning Walk", "title": "Hand in Hand Into Anniversary \ud83d\udc95", "desc": "From Celyana and Little Yanna to Mi Reina, you are the best thing that ever happened to me."}, {"path": "assets/photos/16-dec13-us.jpg", "date": "Dec 13, 2026 \u00b7 Toward 2028", "title": "Future Mrs. Andanje \ud83d\udc8d", "desc": "Me in blue beside my future wife, walking step by step toward February 12, 2028."}];
+    let curPic = 0;
+    const numRow = document.getElementById("picNumRow");
+    MEMORIES.forEach((_, idx) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "num-btn" + (idx === 0 ? " active" : "");
+      b.textContent = idx + 1;
+      b.addEventListener("click", () => renderPic(idx));
+      numRow.appendChild(b);
+    });
+
+    const finaleStage = document.getElementById("finaleStage");
+    const dirs = ["from-left", "from-right", "from-top", "from-bottom"];
+    MEMORIES.forEach((m, idx) => {
+      const rImg = document.createElement("img");
+      rImg.src = m.path;
+      rImg.alt = m.title;
+      rImg.className = `race-photo ${dirs[idx % dirs.length]}`;
+      rImg.style.animationDelay = `${-(idx * 0.45)}s`;
+      finaleStage.appendChild(rImg);
+    });
+
+    function renderPic(idx) {
+      curPic = (idx + MEMORIES.length) % MEMORIES.length;
+      const m = MEMORIES[curPic];
+      document.getElementById("picImg").src = m.path;
+      document.getElementById("picDate").textContent = `${m.date} &#183; Photo ${curPic + 1} of ${MEMORIES.length}`;
+      document.getElementById("picTitle").textContent = m.title;
+      document.getElementById("picDesc").textContent = m.desc;
+      document.querySelectorAll(".num-btn").forEach((btn, i) => btn.classList.toggle("active", i === curPic));
+    }
+
+    function stepPic(d) {
+      renderPic(curPic + d);
+    }
+    window.stepPic = stepPic;
+    renderPic(0);
+
+    const lightbox = document.getElementById("lightbox");
+    document.getElementById("picStageBox").addEventListener("click", () => {
+      const m = MEMORIES[curPic];
+      document.getElementById("lbImg").src = m.path;
+      document.getElementById("lbTitle").textContent = m.title;
+      document.getElementById("lbDesc").textContent = `${m.date} &#183; ${m.desc}`;
+      lightbox.classList.add("open");
+    });
+    document.getElementById("lbClose").addEventListener("click", () => lightbox.classList.remove("open"));
+    lightbox.addEventListener("click", (e) => { if (e.target === lightbox) lightbox.classList.remove("open"); });
+
+    function hideAllPage5Panels() {
+      ["poemStanza1", "poemStanza2", "poemStanza3", "boxDec", "boxJun"].forEach((id) => {
+        document.getElementById(id).style.display = "none";
+      });
+      ["stanza1Btn", "stanza2Btn", "stanza3Btn", "tabDecBtn", "tabJunBtn"].forEach((id) => {
+        document.getElementById(id).classList.remove("active");
+      });
+    }
+
+    function showPoemStanza(n) {
+      hideAllPage5Panels();
+      document.getElementById(`poemStanza${n}`).style.display = "block";
+      document.getElementById(`stanza${n}Btn`).classList.add("active");
+      burst(18);
+    }
+    window.showPoemStanza = showPoemStanza;
+
+    function showLetter(key) {
+      hideAllPage5Panels();
+      if (key === "dec") {
+        document.getElementById("boxDec").style.display = "block";
+        document.getElementById("tabDecBtn").classList.add("active");
+      } else {
+        document.getElementById("boxJun").style.display = "block";
+        document.getElementById("tabJunBtn").classList.add("active");
+      }
+    }
+    window.showLetter = showLetter;
+
+    document.getElementById("heartAuditForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const sender = document.getElementById("senderName").value.trim();
+      const subj = document.getElementById("msgSubject").value.trim();
+      const a1 = document.getElementById("q1").value.trim() || "(Not answered yet)";
+      const a2 = document.getElementById("q2").value.trim() || "(Not answered yet)";
+      const a3 = document.getElementById("q3").value.trim() || "(Not answered yet)";
+      const a4 = document.getElementById("q4").value.trim() || "(Not answered yet)";
+      const a5 = document.getElementById("q5").value.trim() || "(Not answered yet)";
+      const a6 = document.getElementById("q6").value.trim() || "(Not answered yet)";
+      const a7 = document.getElementById("q7").value.trim() || "(Not answered yet)";
+      const a8 = document.getElementById("msgBody").value.trim();
+
+      const composedBody = [
+        `From: ${sender}`,
+        "",
+        "1. Best 3-4 moments since saying yes:",
+        a1,
+        "",
+        "2. 4 characters/traits impressed with & to maintain:",
+        a2,
+        "",
+        "3. Where I still have a long way to work on:",
+        a3,
+        "",
+        "4. Behavior or habit to work on:",
+        a4,
+        "",
+        "5. Looking into the future, what we should focus on more:",
+        a5,
+        "",
+        "6. When I feel most loved and safe with you:",
+        a6,
+        "",
+        "7. Handling hard days or misunderstandings even better together:",
+        a7,
+        "",
+        "8. From my heart:",
+        a8,
+        "",
+        `With love,\n${sender}`
+      ].join("\n");
+
+      window.location.href = `mailto:${MY_EMAIL}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(composedBody)}`;
+      document.getElementById("sendStatus").textContent = "Opening your email app with all 8 answers to Andanje &#128149;";
+      burst(75);
+    });
+
+    document.getElementById("copyAddrBtn").addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(MY_EMAIL);
+        document.getElementById("sendStatus").textContent = `Copied ${MY_EMAIL} &#128203;`;
+      } catch (e) {
+        document.getElementById("sendStatus").textContent = MY_EMAIL;
+      }
+    });
+
+    const fxCanvas = document.getElementById("fx-canvas");
+    const fxCtx = fxCanvas.getContext("2d");
+    let sparks = [];
+    let fxRaf = null;
+
+    function sizeFx() {
+      fxCanvas.width = window.innerWidth;
+      fxCanvas.height = window.innerHeight;
+    }
+    window.addEventListener("resize", sizeFx);
+    sizeFx();
+
+    const PALETTE = ["#ff9c73", "#ffd8c4", "#e5be49", "#fdf0c8", "#3b7ad4", "#70a8ff"];
+
+    function burst(n = 60) {
+      for (let i = 0; i < n; i++) {
+        sparks.push({
+          x: Math.random() * fxCanvas.width,
+          y: -15 - Math.random() * 80,
+          s: 6 + Math.random() * 7,
+          c: PALETTE[i % PALETTE.length],
+          vx: (Math.random() - 0.5) * 3.2,
+          vy: 2 + Math.random() * 3.5,
+          r: Math.random() * 6.28,
+          vr: (Math.random() - 0.5) * 0.12
+        });
+      }
+      if (!fxRaf) loopSparks();
+    }
+    window.burst = burst;
+
+    function loopSparks() {
+      fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
+      sparks.forEach((p) => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.r += p.vr;
+        fxCtx.save();
+        fxCtx.translate(p.x, p.y);
+        fxCtx.rotate(p.r);
+        fxCtx.fillStyle = p.c;
+        fxCtx.fillRect(-p.s / 2, -p.s / 2, p.s, p.s * 0.65);
+        fxCtx.restore();
+      });
+      sparks = sparks.filter((p) => p.y < fxCanvas.height + 30);
+      if (sparks.length > 0) fxRaf = requestAnimationFrame(loopSparks);
+      else { fxRaf = null; fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height); }
+    }
+  </script>
+</body>
+</html>
