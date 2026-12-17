@@ -1,9 +1,186 @@
-<!DOCTYPE html>
+import os, zipfile, json, base64
+from PIL import Image, ImageOps
+
+os.makedirs("build_v21/assets/photos", exist_ok=True)
+os.makedirs("build_v21/assets/audio", exist_ok=True)
+
+# 1. Recover clean Nyashinski - Perfect Design MP3
+clean_mp3 = None
+for zname in [
+    "celyana-anniversary-netlify-v20.zip",
+    "celyana-anniversary-netlify-v19.zip",
+    "celyana-anniversary-netlify-v17.zip",
+    "celyana-anniversary-netlify-v15.zip",
+    "celyana-anniversary-netlify-v14.zip",
+    "celyana-anniversary-netlify-v9.zip",
+]:
+    if os.path.exists(zname):
+        try:
+            with zipfile.ZipFile(zname, "r") as zf:
+                if "assets/audio/perfect-design.mp3" in zf.namelist():
+                    data = zf.read("assets/audio/perfect-design.mp3")
+                    if len(data) > 100000:
+                        clean_mp3 = data
+                        break
+        except Exception:
+            pass
+
+assert clean_mp3 and len(clean_mp3) > 100000, "Could not recover clean Perfect Design MP3"
+with open("build_v21/assets/audio/perfect-design.mp3", "wb") as af:
+    af.write(clean_mp3)
+
+# 2. All 16 photos
+photo_meta = [
+    ("01-sketch-nov23.jpg", "input_file_19.png", "Nov 23, 2025 · Early Days", "That Smile That Melts Me 💕", "Drawn right around our early days of waiting, praying, and believing in fate over logic before you even said yes."),
+    ("02-nov30-garden-smile.jpg", "input_file_66.png", "Nov 30, 2025 · Teal & Crimson", "Pure Sunshine by the Greenery 🌸", "That genuine laugh out by the bushes that showed how easy it felt to smile around you."),
+    ("03-dec21-almost-yes.jpg", "input_file_18.png", "Dec 21, 2025 · Almost Yes", "Leaning Right Into Home 🫶", "Two days before your Tuesday afternoon email and right after Mumias and house hunting in the hot sun."),
+    ("04-jan25-canopy.jpg", "input_file_17.png", "Jan 25, 2026 · Under the Canopy", "Easy Laughs Under the Trees 🌿", "Late rides, shared meals, and rejuvenated happiness early in the year."),
+    ("05-feb15-flowers-smile.jpg", "input_file_65.png", "Feb 15, 2026 · Roses & Care", "Pink Roses & That Shy Glow 🌹", "Showing up through cold weather, long shifts, and sweet little surprises."),
+    ("06-apr09-royal-blue.jpg", "input_file_61.png", "Apr 9, 2025 · Birthday Eve", "Standing Tall in Royal Blue 💙", "Right before your April 10 birthday with effortless grace."),
+    ("07-apr22-studio-warm.jpg", "input_file_62.png", "Apr 22, 2026 · Golden Studio", "Warm Studio Glow Together ✨", "Cheek to cheek in warm golden brown light, my favorite kind of closeness."),
+    ("08-apr22-studio-juice.jpg", "input_file_63.png", "Apr 22, 2026 · Sipping & Dreaming", "That Soft Upward Glance 🍹", "Sipping juice with your bracelet on, looking like every prayer answered at once."),
+    ("09-studio-blue.jpg", "input_file_16.png", "Apr 22, 2026 · My Blue", "Cheek to Cheek in My Blue 💙", "My favorite color behind the woman who is #1 on my gratitude list."),
+    ("10-blue-jersey.jpg", "input_file_15.png", "Jul 14, 2026 · Jersey Day", "Mi Reina in Royal Blue 👑", "Looking so sweet in my blue jersey. You wear it better than anybody."),
+    ("11-july-golden-1.jpg", "input_file_14.png", "Jul 26, 2026 · Golden Hour", "Sharp Banter & Shy Smile 🍑", "From dessert debates to real saves, that shy smile gets me every time."),
+    ("12-july-golden-2.jpg", "input_file_13.png", "Jul 26, 2026 · Side by Side", "My Best Friend & Closest Person 💛", "Standing right beside me in the late afternoon sun, my home in human form."),
+    ("13-jul26-heart-hands.jpg", "input_file_64.png", "Jul 26, 2026 · Heart in the Sun", "Our Heart Against the Red Earth 🫶", "Two hands forming a heart, simple, honest, and ours."),
+    ("14-sept-candid.jpg", "input_file_12.png", "Sep 12, 2026 · Quiet Candid", "Quietly Stealing My Heart ✨", "Even when you are just looking down at your phone, you look so precious to me."),
+    ("15-dec06-morning.jpg", "input_file_11.png", "Dec 6, 2026 · Morning Walk", "Hand in Hand Into Anniversary 💕", "From Celyana and Little Yanna to Mi Reina, you are the best thing that ever happened to me."),
+    ("16-dec13-us.jpg", "input_file_10.png", "Dec 13, 2026 · Toward 2028", "Future Mrs. Andanje 💍", "Me in blue beside my future wife, walking step by step toward February 12, 2028."),
+]
+
+real_sources = []
+for fn in sorted(os.listdir(".")):
+    if fn.startswith("input_file_") and fn.endswith(".png") and os.path.getsize(fn) > 30000:
+        real_sources.append(fn)
+
+assert len(real_sources) >= 16, f"Expected at least 16 distinct source images, found {len(real_sources)}"
+
+memories_list = []
+fallback_uri_map = {}
+
+for idx, (dst, preferred_src, date_str, title_str, desc_str) in enumerate(photo_meta):
+    src = preferred_src if os.path.exists(preferred_src) else real_sources[idx % len(real_sources)]
+    im = Image.open(src)
+    im = ImageOps.exif_transpose(im)
+    if im.mode != "RGB":
+        im = im.convert("RGB")
+
+    full_im = im.copy()
+    full_im.thumbnail((1200, 1200), Image.Resampling.LANCZOS)
+    out_photo = os.path.join("build_v21/assets/photos", dst)
+    full_im.save(out_photo, "JPEG", quality=82, optimize=True)
+
+    thumb_im = im.copy()
+    thumb_im.thumbnail((280, 280), Image.Resampling.LANCZOS)
+    tmp_thumb = out_photo + ".thumb.jpg"
+    thumb_im.save(tmp_thumb, "JPEG", quality=62, optimize=True)
+    with open(tmp_thumb, "rb") as tf:
+        b64_str = base64.b64encode(tf.read()).decode("ascii")
+    os.remove(tmp_thumb)
+
+    fallback_uri_map[dst] = f"data:image/jpeg;base64,{b64_str}"
+    memories_list.append({
+        "key": dst,
+        "path": f"assets/photos/{dst}",
+        "date": date_str,
+        "title": title_str,
+        "desc": desc_str,
+    })
+
+journey_months = [
+    {
+        "month": "November",
+        "title": "House Essentials, Scarf & Celyana",
+        "vibe": "Early days, kamote & instant love",
+        "story": "We started talking house essentials early, you joked you'd tell anyone asking about your scarf that you had a \"condition\", and I still remember \"kamote\", \"yangu sio wrong number\", and saving you as Celyana because from the start you felt like one of those rare girls you love almost instantly."
+    },
+    {
+        "month": "December",
+        "title": "Bedsitters, Lorna & Silent Call",
+        "vibe": "Heat walks, dealbreakers & Us team",
+        "story": "You walked in the heat looking for bedsitters, knocked on gates when caretakers vanished, weighed 7.5k without tiles (plus a carpet) against 9k and 11k, and landed on the ultimate dealbreaker: \"choo kwa jikoni\" and \"mgeni ako choo unaflash\", right before \"Call me Lorna\", \"Us team\", and our 30-second silent call."
+    },
+    {
+        "month": "January",
+        "title": "Getting The House & Rejuvenated Joy",
+        "vibe": "Late rides, cooking & sufuria line",
+        "story": "From those early house plans in November to actually getting the house in January, we found our rhythm through late rides, cooking together, your \"ni preparing, ukisema making unakaa we ndo sufuria\" line, and you telling me I rejuvenated your happiness in ways you can't fathom."
+    },
+    {
+        "month": "February",
+        "title": "Cold Days, Power Cuts & Staying Close",
+        "vibe": "Cramps, long shifts & errands",
+        "story": "Even on cold days, power cuts, cramps, and exhausting shifts, we kept checking in, helping each other with work and errands, and staying close instead of pulling away."
+    },
+    {
+        "month": "March",
+        "title": "Chekalai Funeral, Cosy & Night Shifts",
+        "vibe": "Grandpa's funeral, cosy vs matatu & Gikomba",
+        "story": "We went together to your grandpa's funeral in Chekalai, you taught me what \"cosy\" actually meant instead of a white-and-blue matatu, and we kept pushing through night shifts, power cuts, and Gikomba plans side by side."
+    },
+    {
+        "month": "April",
+        "title": "April 10 & April 14 Birthdays",
+        "vibe": "Card, birthday poem & wishes",
+        "story": "We celebrated your birthday on the 10th with your card and birthday poem, and mine on the 14th with your wishes and our promises to choose each other again and again."
+    },
+    {
+        "month": "May",
+        "title": "Cold Nights & 2027 December Dreams",
+        "vibe": "Pneumonia care, planning & real care",
+        "story": "You wouldn't let me stay out in the cold catching pneumonia, we joked about \"2027, December\" and planning things the right way, and you kept reminding me how much real care you bring into my days."
+    },
+    {
+        "month": "Jun 2026",
+        "title": "Going Home Alone, Munene & Road Trips",
+        "vibe": "Shopping list, Konza, Kimana & future",
+        "story": "You went home alone when we weren't together yet, we still had our big shopping list moments and you calling me \"Munene\", and we had road moments past Konza and Kimana while talking honestly about building a future together."
+    },
+    {
+        "month": "July",
+        "title": "Dessert, Tahmeed Save & Toothpaste",
+        "vibe": "Ugali banter, saving 2k & mystery saga",
+        "story": "You teased that ugali was the only food only for me to bring up \"dessert\", saved me from a fake Tahmeed booking site before 2k disappeared, and we got through the mouth/toothpaste mystery together."
+    },
+    {
+        "month": "August",
+        "title": "Inyanya, Malenge & Team Talks",
+        "vibe": "Shoe rack, ginger ndimu & honesty",
+        "story": "Between \"Ndakhuyanza my inyanya\", \"Malenge\", \"abujubujubuju\", a wooden shoe rack from my fundi, and ginger/ndimu concoctions, we kept learning how to talk things through as a team."
+    },
+    {
+        "month": "September",
+        "title": "Truth or Dare & Ten Oranges",
+        "vibe": "Innocence, humility & Mombasa to Kikuyu",
+        "story": "On our Truth or Dare night, I told you your innocence and humility first drew me in, you shared when your feelings started coming from Mombasa to Kikuyu, and we traded tea and ten-orange dares."
+    },
+    {
+        "month": "October",
+        "title": "Busy Shifts, Tough Talks & Peace",
+        "vibe": "Meals, health & protecting what we have",
+        "story": "Even when busy shifts, power cuts, stress, and tough talks tested us, we kept coming back to check on each other's meals and health and protect our peace."
+    },
+    {
+        "month": "Nov 2026",
+        "title": "Mombasa Trip & Bee / Honey",
+        "vibe": "Coach 12 Seat 81, avocados & double-doubles",
+        "story": "You went to your sister in Mombasa, riding the Madaraka Express (Coach 12, Seat 81), and even with the distance we stayed really close, joking about \"Bee\" and \"Honey\" and sharing avocados, double-doubles, and easy laughs."
+    },
+    {
+        "month": "Dec 2026",
+        "title": "Celyana, Little Yanna & Mi Reina",
+        "vibe": "#1 on my gratitude list from the start",
+        "story": "Your name went from Celestine Vumilia to Celyana, Little Yanna, and Mi Reina, and out of everything I'm grateful to God for this year, you're still the first person on my list because loving you has felt so real from the beginning."
+    }
+]
+
+html_v21 = r"""<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
-  <title>Mi Reina &#183; Happy Anniversary My Love &#128149;</title>
+  <title>Mi Reina · Happy Anniversary My Love 💕</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Figtree:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=Nunito:ital,wght@0,400;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet" />
@@ -107,24 +284,36 @@
       position: fixed;
       inset: 0;
       pointer-events: none;
-      z-index: 1;
+      z-index: 2;
       overflow: hidden;
     }
 
     .sky-glyph {
       position: absolute;
-      bottom: -48px;
+      bottom: -60px;
       opacity: 0;
       animation: riseDrift linear infinite;
       user-select: none;
+      font-weight: 800;
+      color: var(--accent-2);
+      text-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
+      white-space: nowrap;
+    }
+
+    .sky-word {
+      font-size: 0.96rem;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(12, 26, 48, 0.72);
+      border: 1px solid rgba(235, 208, 130, 0.5);
     }
 
     @keyframes riseDrift {
-      0% { transform: translateY(0) translateX(0) rotate(0deg) scale(0.85); opacity: 0; }
-      15% { opacity: 0.78; }
-      50% { transform: translateY(-50vh) translateX(13px) rotate(11deg) scale(1.06); }
-      85% { opacity: 0.68; }
-      100% { transform: translateY(-108vh) translateX(-13px) rotate(-11deg) scale(0.9); opacity: 0; }
+      0% { transform: translateY(0) translateX(0) rotate(0deg) scale(0.88); opacity: 0; }
+      15% { opacity: 0.9; }
+      50% { transform: translateY(-50vh) translateX(14px) rotate(8deg) scale(1.05); }
+      85% { opacity: 0.8; }
+      100% { transform: translateY(-108vh) translateX(-14px) rotate(-8deg) scale(0.92); opacity: 0; }
     }
 
     .pulse-heart {
@@ -253,11 +442,19 @@
       flex-wrap: wrap;
     }
 
-    /* Clean Breathing Top Bar */
+    .chrome-wrap {
+      position: relative;
+      z-index: 20;
+      transition: opacity 0.35s ease;
+    }
+    .chrome-wrap.hidden-for-finale {
+      display: none;
+    }
+
     .top-bar {
       position: relative;
       z-index: 20;
-      max-width: 720px;
+      max-width: 740px;
       margin: 18px auto 0;
       padding: 14px 18px;
       border-radius: 24px;
@@ -334,11 +531,10 @@
     .spin.on { animation: rot360 3.6s linear infinite; }
     @keyframes rot360 { to { transform: rotate(360deg); } }
 
-    /* Dedicated Page Selector Pills */
     .page-nav-bar {
       position: relative;
       z-index: 15;
-      max-width: 720px;
+      max-width: 740px;
       margin: 14px auto 0;
       padding: 10px 14px;
       border-radius: 20px;
@@ -377,9 +573,14 @@
     .stage {
       position: relative;
       z-index: 10;
-      max-width: 720px;
+      max-width: 740px;
       margin: 18px auto 60px;
       padding: 0 16px;
+    }
+    .stage.finale-mode {
+      max-width: 100%;
+      margin: 0;
+      padding: 0;
     }
 
     .page-card {
@@ -446,6 +647,7 @@
       width: 100%;
       height: 100%;
       object-fit: cover;
+      object-position: center 20%;
       border-radius: 50%;
       display: block;
       border: 3px solid var(--page-bg);
@@ -623,16 +825,8 @@
       margin-bottom: 18px;
     }
 
-    .poem-section-tag {
-      font-size: 0.8rem;
-      font-weight: 800;
-      color: var(--accent);
-      margin-bottom: 10px;
-      display: block;
-    }
-
     .poem-line {
-      font-size: 1.05rem;
+      font-size: 1.04rem;
       font-weight: 600;
       color: var(--deep);
       margin-bottom: 8px;
@@ -641,7 +835,7 @@
     .stanza-pills {
       display: flex;
       gap: 8px;
-      margin-bottom: 14px;
+      margin-bottom: 16px;
       flex-wrap: wrap;
     }
 
@@ -767,85 +961,102 @@
     .qa-box { min-height: 84px; resize: vertical; }
     .area-box { min-height: 112px; resize: vertical; margin-bottom: 14px; }
 
-    .finale-stage {
-      position: relative;
-      min-height: 340px;
-      border-radius: 24px;
-      overflow: hidden;
-      background: radial-gradient(circle at 50% 50%, rgba(255, 158, 117, 0.2), rgba(7, 15, 29, 0.88));
-      border: 2px solid var(--accent-2);
-      margin: 18px 0 22px;
+    /* STANDALONE FULL-SCREEN PAGE 9 (NOT ALIGNED TO PAGE 8) */
+    .standalone-finale-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 1200;
+      background: radial-gradient(circle at 50% 45%, rgba(28, 65, 120, 0.96), rgba(6, 13, 25, 0.99));
+      overflow-y: auto;
+      padding: 36px 20px 54px;
       display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 24px 16px;
     }
 
-    .race-photo {
-      position: absolute;
-      width: 82px;
-      height: 82px;
+    .photo-collage-grid {
+      position: relative;
+      z-index: 3;
+      width: 100%;
+      max-width: 980px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .collage-tile {
+      border-radius: 18px;
+      overflow: hidden;
+      border: 2px solid rgba(235, 208, 130, 0.65);
+      aspect-ratio: 1 / 1;
+      background: rgba(8, 18, 34, 0.85);
+      box-shadow: 0 12px 26px rgba(0, 0, 0, 0.5);
+    }
+
+    .collage-tile img {
+      width: 100%;
+      height: 100%;
       object-fit: cover;
       object-position: center 20%;
-      border-radius: 16px;
-      border: 2px solid var(--accent-2);
-      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
-      opacity: 0;
-      pointer-events: none;
+      display: block;
     }
 
-    .race-photo.from-left { animation: raceFromLeft 3.6s ease-in-out infinite; }
-    .race-photo.from-right { animation: raceFromRight 3.6s ease-in-out infinite; }
-    .race-photo.from-top { animation: raceFromTop 3.6s ease-in-out infinite; }
-    .race-photo.from-bottom { animation: raceFromBottom 3.6s ease-in-out infinite; }
-
-    @keyframes raceFromLeft {
-      0% { left: -95px; top: 14%; transform: rotate(-16deg) scale(0.8); opacity: 0; }
-      20% { opacity: 0.95; }
-      55% { left: 68%; top: 18%; transform: rotate(10deg) scale(1.06); opacity: 0.95; }
-      100% { left: 108%; top: 12%; transform: rotate(18deg) scale(0.8); opacity: 0; }
-    }
-
-    @keyframes raceFromRight {
-      0% { left: 108%; top: 68%; transform: rotate(16deg) scale(0.8); opacity: 0; }
-      20% { opacity: 0.95; }
-      55% { left: 16%; top: 64%; transform: rotate(-10deg) scale(1.06); opacity: 0.95; }
-      100% { left: -95px; top: 72%; transform: rotate(-18deg) scale(0.8); opacity: 0; }
-    }
-
-    @keyframes raceFromTop {
-      0% { left: 24%; top: -95px; transform: rotate(12deg) scale(0.82); opacity: 0; }
-      20% { opacity: 0.92; }
-      55% { left: 28%; top: 66%; transform: rotate(-8deg) scale(1.04); opacity: 0.92; }
-      100% { left: 22%; top: 108%; transform: rotate(-14deg) scale(0.82); opacity: 0; }
-    }
-
-    @keyframes raceFromBottom {
-      0% { left: 64%; top: 108%; transform: rotate(-12deg) scale(0.82); opacity: 0; }
-      20% { opacity: 0.92; }
-      55% { left: 62%; top: 12%; transform: rotate(9deg) scale(1.04); opacity: 0.92; }
-      100% { left: 66%; top: -95px; transform: rotate(15deg) scale(0.82); opacity: 0; }
-    }
-
-    .highlight-banner {
+    .bobbing-words-track {
       position: relative;
       z-index: 5;
-      background: rgba(12, 26, 48, 0.88);
-      backdrop-filter: blur(10px);
-      border: 2px solid var(--accent-2);
-      border-radius: 24px;
-      padding: 24px 20px;
-      text-align: center;
-      max-width: 560px;
-      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.55);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 22px;
+      max-width: 900px;
     }
 
-    .highlight-word {
-      font-size: clamp(1.35rem, 4.2vw, 2.05rem);
+    .bob-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: rgba(255, 158, 117, 0.22);
+      border: 1.5px solid rgba(235, 208, 130, 0.6);
+      color: var(--accent-2);
+      font-size: 0.92rem;
+      font-weight: 800;
+      animation: wordUpDown 2.5s ease-in-out infinite;
+    }
+
+    .bob-tag:nth-child(even) {
+      animation-delay: -1.25s;
+      color: #fff6ee;
+    }
+
+    @keyframes wordUpDown {
+      0%, 100% { transform: translateY(-7px); }
+      50% { transform: translateY(7px); }
+    }
+
+    .final-highlight-box {
+      position: relative;
+      z-index: 7;
+      background: rgba(11, 24, 46, 0.94);
+      border: 2px solid var(--accent-2);
+      border-radius: 28px;
+      padding: 26px 22px;
+      text-align: center;
+      max-width: 640px;
+      width: 100%;
+      box-shadow: 0 22px 58px rgba(0, 0, 0, 0.65);
+    }
+
+    .final-highlight-text {
+      font-size: clamp(1.5rem, 4.8vw, 2.25rem);
       font-weight: 800;
       line-height: 1.28;
       color: var(--accent-2);
-      text-shadow: 0 4px 18px rgba(255, 158, 117, 0.35);
+      text-shadow: 0 5px 20px rgba(255, 158, 117, 0.4);
     }
 
     .nav-footer {
@@ -938,6 +1149,7 @@
     @media (max-width: 600px) {
       .clock-grid { grid-template-columns: repeat(2, 1fr); }
       .form-grid { grid-template-columns: 1fr; }
+      .photo-collage-grid { grid-template-columns: repeat(2, 1fr); }
     }
   </style>
 </head>
@@ -952,66 +1164,70 @@
 
   <div class="intro-screen" id="introScreen">
     <div class="intro-card">
-      <h1>Catch the Heart, Mi Reina <span class="pulse-heart">&#128149;</span></h1>
+      <h1>Catch the Heart, Mi Reina <span class="pulse-heart">💕</span></h1>
       <p>Tap the heart to fill our love meter, then step into our pages with <em>Perfect Design</em> playing for you.</p>
 
       <div class="playground-arena" id="playArena">
-        <button class="play-heart-btn" id="playHeartBtn" type="button" aria-label="Tap heart">&#127825;</button>
+        <button class="play-heart-btn" id="playHeartBtn" type="button" aria-label="Tap heart">🍑</button>
       </div>
 
       <div class="meter-track">
         <div class="meter-bar" id="loveMeterBar"></div>
       </div>
-      <div class="intro-status" id="introStatus">Tap the heart 3 times to fill our love meter &#10024;</div>
+      <div class="intro-status" id="introStatus">Tap the heart 3 times to fill our love meter ✨</div>
 
       <div class="intro-cta-row">
-        <button class="btn-go" id="enterMainBtn" type="button">&#127926; Play Song &amp; Enter &#128149;</button>
-        <button class="btn-back" id="skipIntroBtn" type="button" style="color:#fff6ee;">Enter Page 1 &#8594;</button>
+        <button class="btn-go" id="enterMainBtn" type="button">🎶 Play Song &amp; Enter 💕</button>
+        <button class="btn-back" id="skipIntroBtn" type="button" style="color:#fff6ee;">Enter Page 1 →</button>
       </div>
     </div>
   </div>
 
-  <header class="top-bar">
-    <div class="brand-mark">
-      <span class="dots">
-        <i style="background:#ff9c73"></i>
-        <i style="background:#e5be49"></i>
-        <i style="background:#2d6bc2"></i>
-      </span>
-      <span>Mi Reina <span class="pulse-heart">&#128149;</span></span>
-    </div>
+  <div class="chrome-wrap" id="chromeWrap">
+    <header class="top-bar">
+      <div class="brand-mark">
+        <span class="dots">
+          <i style="background:#ff9c73"></i>
+          <i style="background:#e5be49"></i>
+          <i style="background:#2d6bc2"></i>
+        </span>
+        <span>Mi Reina <span class="pulse-heart">💕</span></span>
+      </div>
 
-    <div class="controls-group">
-      <button class="theme-btn active" id="btnNight" type="button" onclick="applyTheme('', this, true)">&#127769; Night Glow</button>
-      <button class="theme-btn" id="btnPeach" type="button" onclick="applyTheme('theme-peach', this, true)">&#127825; Peach &amp; Gold</button>
-      <button class="theme-btn" id="btnBlue" type="button" onclick="applyTheme('theme-blue', this, true)">&#128153; My Blue</button>
-      <button class="theme-btn" id="btnGold" type="button" onclick="applyTheme('theme-gold', this, true)">&#128155; Warm Gold</button>
-      <button class="audio-pill" id="audioBtn" type="button">
-        <span class="spin on" id="audioSpin">&#127925;</span>
-        <span id="audioBtnLabel">Pause Song</span>
-      </button>
-    </div>
-  </header>
+      <div class="controls-group">
+        <button class="theme-btn active" id="btnNight" type="button" onclick="applyTheme('', this, true)">🌙 Night Glow</button>
+        <button class="theme-btn" id="btnPeach" type="button" onclick="applyTheme('theme-peach', this, true)">🍑 Peach &amp; Gold</button>
+        <button class="theme-btn" id="btnBlue" type="button" onclick="applyTheme('theme-blue', this, true)">💙 My Blue</button>
+        <button class="theme-btn" id="btnGold" type="button" onclick="applyTheme('theme-gold', this, true)">💛 Warm Gold</button>
+        <button class="audio-pill" id="audioBtn" type="button">
+          <span class="spin on" id="audioSpin">🎵</span>
+          <span id="audioBtnLabel">Pause Song</span>
+        </button>
+      </div>
+    </header>
 
-  <nav class="page-nav-bar" aria-label="Pages">
-    <button class="page-tab active" data-tab="1" type="button" onclick="goPage(1)">1 &#183; Welcome &#128149;</button>
-    <button class="page-tab" data-tab="2" type="button" onclick="goPage(2)">2 &#183; My Note &#128140;</button>
-    <button class="page-tab" data-tab="3" type="button" onclick="goPage(3)">3 &#183; Our Year &#128467;&#65039;</button>
-    <button class="page-tab" data-tab="4" type="button" onclick="goPage(4)">4 &#183; Why You &#128081;</button>
-    <button class="page-tab" data-tab="5" type="button" onclick="goPage(5)">5 &#183; Just You &amp; Me &#10024;</button>
-    <button class="page-tab" data-tab="6" type="button" onclick="goPage(6)">6 &#183; 16 Photos &#128248;</button>
-    <button class="page-tab" data-tab="7" type="button" onclick="goPage(7)">7 &#183; Heart Q&amp;A &#128172;</button>
-    <button class="page-tab" data-tab="8" type="button" onclick="goPage(8)">8 &#183; Final Note &#128141;</button>
-  </nav>
+    <nav class="page-nav-bar" aria-label="Pages">
+      <button class="page-tab active" data-tab="1" type="button" onclick="goPage(1)">1 · Welcome 💕</button>
+      <button class="page-tab" data-tab="2" type="button" onclick="goPage(2)">2 · My Note 💌</button>
+      <button class="page-tab" data-tab="3" type="button" onclick="goPage(3)">3 · Our Year 🗓️</button>
+      <button class="page-tab" data-tab="4" type="button" onclick="goPage(4)">4 · Why You 👑</button>
+      <button class="page-tab" data-tab="5" type="button" onclick="goPage(5)">5 · Just You &amp; Me ✨</button>
+      <button class="page-tab" data-tab="6" type="button" onclick="goPage(6)">6 · 16 Photos 📸</button>
+      <button class="page-tab" data-tab="7" type="button" onclick="goPage(7)">7 · Heart Q&amp;A 💬</button>
+      <button class="page-tab" data-tab="8" type="button" onclick="goPage(8)">8 · Feb 12, 2028 💍</button>
+      <button class="page-tab" data-tab="9" type="button" onclick="goPage(9)">9 · Finale 💕</button>
+    </nav>
+  </div>
 
-  <main class="stage">
+  <main class="stage" id="mainStage">
 
+    <!-- PAGE 1 -->
     <section class="page-card active" data-page="1">
       <div class="hero-box">
         <div class="avatar-ring" onclick="burst(65)" title="Tap for sparkles!">
           <img id="heroAvatarImg" src="assets/photos/09-studio-blue.jpg" alt="Andanje and Celestine" />
         </div>
-        <div class="pill-tag"><span class="pulse-heart">&#128149;</span> Page 1 &#183; You Are The Best Thing That Ever Happened To Me</div>
+        <div class="pill-tag"><span class="pulse-heart">💕</span> Page 1 · You Are The Best Thing That Ever Happened To Me</div>
         <h1 class="page-title">Happy Anniversary, Mi Reina</h1>
         <p class="page-sub">
           Out of everyone in the world, you are the best thing that has ever happened to me, my first thought, my home, and my only choice.
@@ -1024,44 +1240,46 @@
           <div class="clock-tile"><div class="clock-val" id="cSecs">00</div><div class="clock-lbl">Seconds</div></div>
         </div>
 
-        <div class="feb12-chip" id="feb12Chip">&#128141; Counting down to February 12, 2028 &#183; Mrs. Andanje</div>
+        <div class="feb12-chip" id="feb12Chip">💍 Counting down to February 12, 2028 · Mrs. Andanje</div>
 
         <div>
-          <button class="btn-go" type="button" onclick="goPage(2)">Open Page 2: My Note to You &#8594;</button>
+          <button class="btn-go" type="button" onclick="goPage(2)">Open Page 2: My Note to You →</button>
         </div>
       </div>
 
       <div class="nav-footer">
-        <span style="font-size:0.82rem; font-weight:800; color:var(--ink-soft);">Page 1 of 8</span>
-        <button class="btn-go" type="button" onclick="goPage(2)">Next: My Note &#8594;</button>
+        <span style="font-size:0.82rem; font-weight:800; color:var(--ink-soft);">Page 1 of 9</span>
+        <button class="btn-go" type="button" onclick="goPage(2)">Next: My Note →</button>
       </div>
     </section>
 
+    <!-- PAGE 2 -->
     <section class="page-card" data-page="2">
-      <div class="pill-tag">&#128140; Page 2 &#183; Straight From My Heart</div>
-      <h2 class="page-title">Hey My Reina, My Vumi <span class="pulse-heart">&#128149;</span></h2>
+      <div class="pill-tag">💌 Page 2 · Straight From My Heart</div>
+      <h2 class="page-title">Hey My Reina, My Vumi <span class="pulse-heart">💕</span></h2>
 
       <div class="letter-panel">
         <p>
-          From our first talks after Alumni Sunday at KU on 9th February, to finding every excuse to see you in Mombasa in July, to waiting and praying until you sent me that email on 23rd December at 2:33 PM, loving you has been the sweetest thing in my life &#129782;&#10024;
+          From our first talks after Alumni Sunday at KU on 9th February, to finding every excuse to see you in Mombasa in July, to waiting and praying until you sent me that email on 23rd December at 2:33 PM, loving you has been the sweetest thing in my life 🫶✨
         </p>
         <p>
-          When the door closes behind us, you are my best friend, my closest person, and the softest place I land after a long day &#127825;&#128153;
+          When the door closes behind us, you are my best friend, my closest person, and the softest place I land after a long day 🍑💙
         </p>
         <p>
-          I love your shy glances, your warmth on cold nights, how helpful and supportive you are, and how fast we make things right when we disagree. Counting down toward February 12, 2028 and waking up beside my future Mrs. Andanje makes me smile every single day &#128141;&#128155;
+          I love your shy glances, your warmth on cold nights, how helpful and supportive you are, and how fast we make things right when we disagree. Counting down toward February 12, 2028 and waking up beside my future Mrs. Andanje makes me smile every single day 💍💛
         </p>
       </div>
 
       <div class="nav-footer">
-        <button class="btn-back" type="button" onclick="goPage(1)">&#8592; Previous</button>
-        <span style="font-size:0.82rem; font-weight:800; color:var(--ink-soft);">Page 2 of 8</span>
-        <button class="btn-go" type="button" onclick="goPage(3)">Next: Our Year &#8594;</button>
+        <button class="btn-back" type="button" onclick="goPage(1)">← Previous</button>
+        <span style="font-size:0.82rem; font-weight:800; color:var(--ink-soft);">Page 2 of 9</span>
+        <button class="btn-go" type="button" onclick="goPage(3)">Next: Our Year →</button>
       </div>
     </section>
 
+    <!-- PAGE 3 -->
     <section class="page-card" data-page="3">
-      <div class="pill-tag"><span class="float-spark">&#128467;&#65039;</span> Page 3 &#183; November to December</div>
+      <div class="pill-tag"><span class="float-spark">🗓️</span> Page 3 · November to December</div>
       <h2 class="page-title">Our Journey Through The Year</h2>
       <p class="page-sub">
         Pick a month pill or step chapter by chapter to relive our sweet moments across the year.
@@ -1074,22 +1292,23 @@
         <h3 class="journey-card-title" id="jTitle"></h3>
         <p class="journey-story" id="jStory"></p>
         <div class="journey-step-bar">
-          <button class="btn-back" type="button" onclick="stepMonth(-1)">&#8249; Prev Month</button>
+          <button class="btn-back" type="button" onclick="stepMonth(-1)">‹ Prev Month</button>
           <span id="jCounter" style="font-size:0.82rem; font-weight:800; color:var(--accent-2);"></span>
-          <button class="btn-back" type="button" onclick="stepMonth(1)">Next Month &#8250;</button>
+          <button class="btn-back" type="button" onclick="stepMonth(1)">Next Month ›</button>
         </div>
       </div>
 
       <div class="nav-footer">
-        <button class="btn-back" type="button" onclick="goPage(2)">&#8592; Previous</button>
-        <span style="font-size:0.82rem; font-weight:800; color:var(--ink-soft);">Page 3 of 8</span>
-        <button class="btn-go" type="button" onclick="goPage(4)">Next: Why You &#8594;</button>
+        <button class="btn-back" type="button" onclick="goPage(2)">← Previous</button>
+        <span style="font-size:0.82rem; font-weight:800; color:var(--ink-soft);">Page 3 of 9</span>
+        <button class="btn-go" type="button" onclick="goPage(4)">Next: Why You →</button>
       </div>
     </section>
 
+    <!-- PAGE 4 -->
     <section class="page-card" data-page="4">
-      <div class="pill-tag">&#128081; Page 4 &#183; Only You</div>
-      <h2 class="page-title">You Are The Best Thing That Ever Happened To Me <span class="pulse-heart">&#128149;</span></h2>
+      <div class="pill-tag">👑 Page 4 · Only You</div>
+      <h2 class="page-title">You Are The Best Thing That Ever Happened To Me <span class="pulse-heart">💕</span></h2>
       <p class="page-sub">
         Tap each card below to open what my heart feels for you.
       </p>
@@ -1097,8 +1316,8 @@
       <div class="devotion-grid">
         <button class="devotion-card" type="button" onclick="toggleDevotion(this)">
           <div class="devotion-head">
-            <span>&#128081; #1 On My Gratitude List</span>
-            <span>Tap to open &#10024;</span>
+            <span>👑 #1 On My Gratitude List</span>
+            <span>Tap to open ✨</span>
           </div>
           <p class="devotion-body">
             When I list everything God has blessed me with, you come first, not beside anyone else, not in a crowd, just you, Mi Reina.
@@ -1107,8 +1326,8 @@
 
         <button class="devotion-card" type="button" onclick="toggleDevotion(this)">
           <div class="devotion-head">
-            <span>&#127825; From Celyana &amp; Little Yanna to Mi Reina</span>
-            <span>Tap to open &#10024;</span>
+            <span>🍑 From Celyana &amp; Little Yanna to Mi Reina</span>
+            <span>Tap to open ✨</span>
           </div>
           <p class="devotion-body">
             Every name I have loved calling you, from Celyana and Little Yanna to Mi Reina and My Vumi, has only pulled you deeper into my heart.
@@ -1117,8 +1336,8 @@
 
         <button class="devotion-card" type="button" onclick="toggleDevotion(this)">
           <div class="devotion-head">
-            <span>&#128153; The Peace Behind Every Closed Door</span>
-            <span>Tap to open &#10024;</span>
+            <span>💙 The Peace Behind Every Closed Door</span>
+            <span>Tap to open ✨</span>
           </div>
           <p class="devotion-body">
             After long days, cold nights, and busy shifts, you are my best friend, my closest person, and the softest place I ever land.
@@ -1127,8 +1346,8 @@
 
         <button class="devotion-card" type="button" onclick="toggleDevotion(this)">
           <div class="devotion-head">
-            <span>&#128141; Walking Toward February 12, 2028</span>
-            <span>Tap to open &#10024;</span>
+            <span>💍 Walking Toward February 12, 2028</span>
+            <span>Tap to open ✨</span>
           </div>
           <p class="devotion-body">
             Since 23rd December at 2:33 PM, choosing you has felt right in my spirit, and I cannot wait to call you Mrs. Andanje on February 12, 2028.
@@ -1137,83 +1356,85 @@
       </div>
 
       <div class="nav-footer">
-        <button class="btn-back" type="button" onclick="goPage(3)">&#8592; Previous</button>
-        <span style="font-size:0.82rem; font-weight:800; color:var(--ink-soft);">Page 4 of 8</span>
-        <button class="btn-go" type="button" onclick="goPage(5)">Next: Just You &amp; Me &#8594;</button>
+        <button class="btn-back" type="button" onclick="goPage(3)">← Previous</button>
+        <span style="font-size:0.82rem; font-weight:800; color:var(--ink-soft);">Page 4 of 9</span>
+        <button class="btn-go" type="button" onclick="goPage(5)">Next: Just You &amp; Me →</button>
       </div>
     </section>
 
+    <!-- PAGE 5 -->
     <section class="page-card" data-page="5">
-      <div class="pill-tag"><span class="pulse-heart">&#10024;</span> Page 5 &#183; Just You And Me &amp; Our Emails</div>
-      <h2 class="page-title">Just You &amp; Me &#128149;</h2>
+      <div class="pill-tag"><span class="pulse-heart">✨</span> Page 5 · Just You And Me &amp; Our Emails</div>
+      <h2 class="page-title">Just You &amp; Me 💕</h2>
       <p class="page-sub">
-        Explore the poem section by section so every line lands, or open our Dec 23 Yes and June 2026 emails and responses.
+        Explore the poem section by section so every line lands with meaning, or open our Dec 23 Yes and June 2026 emails and responses.
       </p>
 
       <div class="stanza-pills">
-        <button class="stanza-btn active" id="stanza1Btn" type="button" onclick="showPoemStanza(1)">Section 1 &#183; Soft Light</button>
-        <button class="stanza-btn" id="stanza2Btn" type="button" onclick="showPoemStanza(2)">Section 2 &#183; Only You</button>
-        <button class="stanza-btn" id="stanza3Btn" type="button" onclick="showPoemStanza(3)">Section 3 &#183; Toward 2028</button>
+        <button class="stanza-btn active" id="stanza1Btn" type="button" onclick="showPoemStanza(1)">Section 1 · Soft Light</button>
+        <button class="stanza-btn" id="stanza2Btn" type="button" onclick="showPoemStanza(2)">Section 2 · Only You</button>
+        <button class="stanza-btn" id="stanza3Btn" type="button" onclick="showPoemStanza(3)">Section 3 · Toward 2028</button>
         <button class="theme-btn" id="tabDecBtn" type="button" onclick="showLetter('dec')">Dec 23 Yes &amp; Reply</button>
         <button class="theme-btn" id="tabJunBtn" type="button" onclick="showLetter('jun')">Jun 2026 Love &amp; Reply</button>
       </div>
 
       <div id="poemStanza1" class="poem-box">
-        <span class="poem-section-tag">&#127800; Section 1 of 3 &#183; When Everything Goes Quiet</span>
-        <p class="poem-line">When the noise outside fades away, &#127800;</p>
-        <p class="poem-line">It is just you and me in the soft light of day &#128155;</p>
+        <p style="font-size:0.82rem; font-weight:800; color:var(--accent); margin-bottom:8px;">It's Just You And Me · Section 1</p>
+        <p class="poem-line">When the noise outside fades away, 🌸</p>
+        <p class="poem-line">It is just you and me in the soft light of day 💛</p>
         <p class="poem-line">No crowd between us, no rush, no disguise,</p>
-        <p class="poem-line">Just my heart finding peace every time I see your eyes &#128149;</p>
+        <p class="poem-line">Just my heart finding peace every time I see your eyes 💕</p>
       </div>
 
       <div id="poemStanza2" class="poem-box" style="display:none;">
-        <span class="poem-section-tag">&#129782; Section 2 of 3 &#183; Nobody Else In My Heart</span>
-        <p class="poem-line">Through every season, every shift, every mile, &#129782;</p>
-        <p class="poem-line">It is just you and me and that shy little smile &#128153;</p>
+        <p style="font-size:0.82rem; font-weight:800; color:var(--accent); margin-bottom:8px;">It's Just You And Me · Section 2</p>
+        <p class="poem-line">Through every season, every shift, every mile, 🫶</p>
+        <p class="poem-line">It is just you and me and that shy little smile 💙</p>
         <p class="poem-line">You are the best thing that has ever happened to me,</p>
-        <p class="poem-line">My Vumi, my queen, my forever melody &#128081;&#10024;</p>
+        <p class="poem-line">My Vumi, my queen, my forever melody 👑✨</p>
       </div>
 
       <div id="poemStanza3" class="poem-box" style="display:none;">
-        <span class="poem-section-tag">&#128141; Section 3 of 3 &#183; Side By Side Into Forever</span>
-        <p class="poem-line">Past every road we have walked side by side, &#128141;</p>
+        <p style="font-size:0.82rem; font-weight:800; color:var(--accent); margin-bottom:8px;">It's Just You And Me · Section 3</p>
+        <p class="poem-line">Past every road we have walked side by side, 💍</p>
         <p class="poem-line">It is just you and me with nowhere left to hide</p>
         <p class="poem-line">Counting every step to February 12, 2028,</p>
-        <p class="poem-line">My one and only love, my future Mrs. Andanje &#128155;&#128149;</p>
+        <p class="poem-line">My one and only love, my future Mrs. Andanje 💛💕</p>
       </div>
 
       <div id="boxDec" class="letter-panel" style="display:none;">
-        <p style="font-weight:800; color:var(--accent);">Celestine Vumilia (Saying Yes) &#183; Tue, Dec 23, 2025 &#183; 14:33</p>
+        <p style="font-weight:800; color:var(--accent);">Celestine Vumilia · Tue, Dec 23, 2025 · 14:33 (When You Said Yes)</p>
         <p>
-          Hey Love, I have been thinking about you and I have found many reasons to say Yes. You are kind, loving, transparent and respectful. Yes, I want you to walk me down the aisle, to wed you, to be your wife and mother to your kids, not only accepting to be girlfriend but future wife also. Please, I am trusting you with my fragile heart, don't heartbreak me. I love &#128149;
+          Hey Love, I have been thinking about you and I have found many reasons to say Yes. You are kind, loving, transparent and respectful. Yes, I want you to walk me down the aisle, to wed you, to be your wife and mother to your kids, not only accepting to be girlfriend but future wife also. Please, I am trusting you with my fragile heart, don't heartbreak me. I love 💕
         </p>
-        <p style="font-weight:800; color:var(--accent-2); margin-top:12px;">Andanje (Response) &#183; Tue, Dec 23, 2025 &#183; 15:02</p>
+        <p style="font-weight:800; color:var(--accent-2); margin-top:14px;">Andanje · 15:02 (My Response)</p>
         <p>
-          Thank you for choosing me and trusting me with your heart. I love deeply and honestly, I choose one person, and I promise effort, faithfulness, and intention. I choose you too &#128153;
+          Thank you for choosing me and trusting me with your heart. I love deeply and honestly, I choose one person, and I promise effort, faithfulness, and intention. I choose you too 💙
         </p>
       </div>
 
       <div id="boxJun" class="letter-panel" style="display:none;">
-        <p style="font-weight:800; color:var(--accent);">Andanje (My Love Note) &#183; Tue, Jun 23, 2026</p>
+        <p style="font-weight:800; color:var(--accent);">Andanje · Tue, Jun 23, 2026 (My Email to You)</p>
         <p>
-          Babe, when I think about my future, I don't see houses, cars, or success first but I see you. You feel like home, wueeeh you are a gem babe, and I want to spend the rest of my life loving you &#128153;
+          Babe, when I think about my future, I don't see houses, cars, or success first but I see you. You feel like home, wueeeh you are a gem babe, and I want to spend the rest of my life loving you 💙
         </p>
-        <p style="font-weight:800; color:var(--accent-2); margin-top:12px;">Celestine Vumilia (Response) &#183; Wed, Jun 24, 2026</p>
+        <p style="font-weight:800; color:var(--accent-2); margin-top:14px;">Celestine Vumilia · Wed, Jun 24, 2026 (Your Response)</p>
         <p>
-          Dear Love, I'm glad to have you and thank you for your affirmative words everyday. I know you will make the best husband and the best dad to our kids. Again thank you Love &#128149;
+          Dear Love, I'm glad to have you and thank you for your affirmative words everyday. I know you will make the best husband and the best dad to our kids. Again thank you Love 💕
         </p>
       </div>
 
       <div class="nav-footer">
-        <button class="btn-back" type="button" onclick="goPage(4)">&#8592; Previous</button>
-        <span style="font-size:0.82rem; font-weight:800; color:var(--ink-soft);">Page 5 of 8</span>
-        <button class="btn-go" type="button" onclick="goPage(6)">Next: 16 Photos &#8594;</button>
+        <button class="btn-back" type="button" onclick="goPage(4)">← Previous</button>
+        <span style="font-size:0.82rem; font-weight:800; color:var(--ink-soft);">Page 5 of 9</span>
+        <button class="btn-go" type="button" onclick="goPage(6)">Next: 16 Photos →</button>
       </div>
     </section>
 
+    <!-- PAGE 6 -->
     <section class="page-card" data-page="6">
-      <div class="pill-tag">&#128248; Page 6 &#183; 16 Memories at Your Own Pace</div>
-      <h2 class="page-title" id="picTitle">That Smile That Melts Me &#128149;</h2>
+      <div class="pill-tag">📸 Page 6 · 16 Memories at Your Own Pace</div>
+      <h2 class="page-title" id="picTitle">That Smile That Melts Me 💕</h2>
       <p class="page-sub" id="picDate" style="margin-bottom:10px; font-weight:800; color:var(--accent);"></p>
 
       <div class="photo-stage" id="picStageBox" title="Tap to zoom">
@@ -1225,71 +1446,72 @@
       <div class="num-row" id="picNumRow"></div>
 
       <div class="photo-step-row">
-        <button class="btn-back" type="button" onclick="stepPic(-1)">&#8249; Previous Photo</button>
+        <button class="btn-back" type="button" onclick="stepPic(-1)">‹ Previous Photo</button>
         <span style="font-size:0.8rem; font-weight:700; color:var(--ink-soft);">Tap photo to zoom</span>
-        <button class="btn-back" type="button" onclick="stepPic(1)">Next Photo &#8250;</button>
+        <button class="btn-back" type="button" onclick="stepPic(1)">Next Photo ›</button>
       </div>
 
       <div class="nav-footer">
-        <button class="btn-back" type="button" onclick="goPage(5)">&#8592; Previous</button>
-        <span style="font-size:0.82rem; font-weight:800; color:var(--ink-soft);">Page 6 of 8</span>
-        <button class="btn-go" type="button" onclick="goPage(7)">Next: Heart Q&amp;A &#8594;</button>
+        <button class="btn-back" type="button" onclick="goPage(5)">← Previous</button>
+        <span style="font-size:0.82rem; font-weight:800; color:var(--ink-soft);">Page 6 of 9</span>
+        <button class="btn-go" type="button" onclick="goPage(7)">Next: Heart Q&amp;A →</button>
       </div>
     </section>
 
+    <!-- PAGE 7 -->
     <section class="page-card" data-page="7">
-      <div class="pill-tag">&#128172; Page 7 &#183; Our Heart Audit &amp; Your Voice</div>
-      <h2 class="page-title">Speak From Your Heart, Mi Reina <span class="pulse-heart">&#128149;</span></h2>
+      <div class="pill-tag">💬 Page 7 · Our Heart Audit &amp; Your Voice</div>
+      <h2 class="page-title">Speak From Your Heart, Mi Reina 💕</h2>
       <p class="page-sub">
-        Answer whatever moves you across all 8 prompts, write freely, and send it straight to my email &#9993;&#65039;&#10024;
+        Answer whatever moves you across all 8 prompts, write freely, and send everything straight to my email ✉️✨
       </p>
 
       <form id="heartAuditForm">
         <div class="form-grid">
           <input class="input-box" id="senderName" type="text" value="Celestine (Mi Reina)" required />
-          <input class="input-box" id="msgSubject" type="text" value="Our Anniversary 8-Question Heart Q&amp;A &#183; Mi Reina &#128149;" required />
+          <input class="input-box" id="msgSubject" type="text" value="Our Anniversary Heart Q&amp;A · Mi Reina 💕" required />
         </div>
 
         <div class="qa-block">
-          <label class="qa-label" for="q1">1. What were your best 3&#8211;4 moments since you said yes?</label>
+          <label class="qa-label" for="qBestMoments">1. What were your best 3 to 4 moments since you said yes?</label>
           <p class="qa-hint">Share your favorite 3 or 4 moments since 23rd December at 2:33 PM.</p>
-          <textarea class="qa-box" id="q1" placeholder="My best 3&#8211;4 moments since saying yes were..."></textarea>
+          <textarea class="qa-box" id="qBestMoments" placeholder="My best 3 to 4 moments since saying yes were..."></textarea>
         </div>
 
         <div class="qa-block">
-          <label class="qa-label" for="q2">2. Which 4 characters/traits in me were you impressed with and feel I should maintain?</label>
-          <p class="qa-hint">Tell me 4 things you've seen in me that you genuinely love and want me to hold onto.</p>
-          <textarea class="qa-box" id="q2" placeholder="The 4 characters/traits I want you to maintain are..."></textarea>
+          <label class="qa-label" for="qFourTraits">2. Which 4 characters or traits in me were you impressed with and feel I should maintain?</label>
+          <p class="qa-hint">Tell me 4 things you have seen in me that you love and want me to keep.</p>
+          <textarea class="qa-box" id="qFourTraits" placeholder="The 4 characters or traits I want you to maintain are..."></textarea>
         </div>
 
         <div class="qa-block">
-          <label class="qa-label" for="q3">3. Where do you feel I still have a long way to work on?</label>
+          <label class="qa-label" for="qLongWay">3. Where do you feel I still have a long way to work on?</label>
           <p class="qa-hint">Be honest with love, where do you see room for me to grow?</p>
-          <textarea class="qa-box" id="q3" placeholder="Where I feel you still have a long way to work on..."></textarea>
+          <textarea class="qa-box" id="qLongWay" placeholder="Where I feel you still have a long way to work on..."></textarea>
         </div>
 
         <div class="qa-block">
-          <label class="qa-label" for="q4">4. Which behavior or habit do you think I should work on?</label>
-          <p class="qa-hint">Any habit, reaction, or pattern you'd love for me to improve.</p>
-          <textarea class="qa-box" id="q4" placeholder="The behavior or habit I think you should work on..."></textarea>
+          <label class="qa-label" for="qHabitWork">4. Which behavior or habit do you think I should work on?</label>
+          <p class="qa-hint">Any habit, reaction, or pattern you would love for me to improve.</p>
+          <textarea class="qa-box" id="qHabitWork" placeholder="The behavior or habit I think you should work on..."></textarea>
         </div>
 
         <div class="qa-block">
-          <label class="qa-label" for="q5">5. Looking into the future, what do you think we should focus on more?</label>
+          <label class="qa-label" for="qFutureFocus">5. Looking into the future, what do you think we should focus on more?</label>
           <p class="qa-hint">What should we pour more energy into as we build toward February 12, 2028 and beyond?</p>
-          <textarea class="qa-box" id="q5" placeholder="Looking into the future, we should focus more on..."></textarea>
+          <textarea class="qa-box" id="qFutureFocus" placeholder="Looking into the future, we should focus more on..."></textarea>
         </div>
 
         <div class="qa-block">
-          <label class="qa-label" for="q6">6. When do you feel most loved and safe with me?</label>
-          <p class="qa-hint">What little gesture, tone, or moment makes you feel closest to my heart?</p>
-          <textarea class="qa-box" id="q6" placeholder="I feel most loved and safe with you when..."></textarea>
+          <label class="qa-label" for="qPeaceRebuild">6. How can we keep protecting our peace when busy shifts, stress, or tough talks hit?</label>
+          <p class="qa-hint">What helps us stay close and hear each other better on hard days?</p>
+          <textarea class="qa-box" id="qPeaceRebuild" placeholder="When things get heavy, we can protect our peace by..."></textarea>
         </div>
 
         <div class="qa-block">
-          <label class="qa-label" for="q7">7. How can we handle hard days or misunderstandings even better together?</label>
-          <p class="qa-hint">What helps us reconnect fastest when we are tired, stressed, or not seeing eye to eye?</p>
-          <textarea class="qa-box" id="q7" placeholder="When hard days or misunderstandings come, we can do even better by..."></textarea>
+          <label class="qa-label" for="qDreamRoad2028">7. What is one dream or memory you want to create together on our road to February 12, 2028?</label>
+          <p class="qa-hint">A trip, routine, home milestone, or quiet moment you look forward to sharing.</p>
+          <textarea class="qa-box" id="qDreamRoad2028" placeholder="One thing I want us to experience before February 12, 2028 is..."></textarea>
         </div>
 
         <div class="qa-block">
@@ -1299,53 +1521,83 @@
         </div>
 
         <div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap;">
-          <button class="btn-go" type="submit">&#9993;&#65039; Send All 8 Answers via Email</button>
+          <button class="btn-go" type="submit">✉️ Send Everything via Email</button>
           <button class="btn-back" id="copyAddrBtn" type="button">Copy My Email</button>
           <span id="sendStatus" style="font-size:0.86rem; font-weight:800; color:var(--accent);"></span>
         </div>
       </form>
 
       <div class="nav-footer">
-        <button class="btn-back" type="button" onclick="goPage(6)">&#8592; Previous</button>
-        <span style="font-size:0.82rem; font-weight:800; color:var(--ink-soft);">Page 7 of 8</span>
-        <button class="btn-go" type="button" onclick="goPage(8)">Next: Final Note &#8594;</button>
+        <button class="btn-back" type="button" onclick="goPage(6)">← Previous</button>
+        <span style="font-size:0.82rem; font-weight:800; color:var(--ink-soft);">Page 7 of 9</span>
+        <button class="btn-go" type="button" onclick="goPage(8)">Next: For You, Today &amp; Toward Feb 12, 2028 →</button>
       </div>
     </section>
 
+    <!-- PAGE 8: DEEPER PERSONAL MESSAGE TOWARD FEBRUARY 12, 2028 -->
     <section class="page-card" data-page="8">
-      <div class="pill-tag"><span class="pulse-heart">&#128141;</span> Page 8 &#183; For You, Today &amp; Toward February 12, 2028</div>
+      <div class="pill-tag"><span class="pulse-heart">💍</span> Page 8 · For You, Today &amp; Toward February 12, 2028</div>
       <h2 class="page-title">For You, Today &amp; Toward February 12, 2028</h2>
 
       <div class="letter-panel">
         <p>
-          From walking in the sun looking for bedsitters and joking about Lorna and scarf conditions to sitting side by side through late rides, night shifts, power cuts, and real talks, you have turned ordinary days into memories I hold onto like treasure. Out of every woman in the world, you are the best thing that has ever happened to me, my Vumi, and the one person my heart keeps choosing without hesitation.
+          Happy Anniversary, my Reina, my Vumi, my pumpkin 💕 Out of everyone in this world, you are the best thing that has ever happened to me, my best friend, my closest person, and the peace I look forward to coming home to.
         </p>
         <p>
-          As we keep growing, listening to each other, and building step by step toward February 12, 2028, I want you to feel how deeply you are loved, protected, and wanted every single day. No matter what comes our way, walking into our future with you as my best friend and future Mrs. Andanje is the greatest joy of my life.
+          Thank you for trusting me with your heart, your care, and every real moment we have shared. I love you even more today than when you first said yes on 23rd December at 2:33 PM, and I cannot wait to walk with you toward February 12, 2028 as my future Mrs. Andanje 💍💙💛
         </p>
-      </div>
-
-      <div class="finale-stage" id="finaleStage">
-        <div class="highlight-banner">
-          <div style="font-size:1.35rem; margin-bottom:8px;">
-            <span class="pulse-heart">&#128149;</span>
-            <span class="float-spark">&#10024;</span>
-            &#127825; &#128081; &#128141; &#127800;
-            <span class="float-spark">&#127775;</span>
-            <span class="pulse-heart">&#128155;</span>
-          </div>
-          <div class="highlight-word">Happy anniversary my love from the bottom of my heart</div>
-        </div>
+        <p>
+          Even when life gets loud with work shifts, distance, or moments that test our patience, what stays unshaken for me is how deeply I choose you. From Celyana and Little Yanna to Mi Reina, you have turned ordinary days into memories I hold onto like treasure, and I want to keep loving you with real action, gentleness, and devotion every single day.
+        </p>
+        <p>
+          As we keep building step by step toward February 12, 2028, my prayer and promise is to stand right beside you, listen with an open heart, and grow into the husband and partner you deserve. You are my one, my home, and my greatest blessing in this life 🫶✨💍
+        </p>
       </div>
 
       <div class="nav-footer">
-        <button class="btn-back" type="button" onclick="goPage(7)">&#8592; Previous</button>
-        <span style="font-size:0.82rem; font-weight:800; color:var(--ink-soft);">Page 8 of 8</span>
-        <button class="btn-go" type="button" onclick="goPage(1); burst(90)">Back to Start &#10024;</button>
+        <button class="btn-back" type="button" onclick="goPage(7)">← Previous</button>
+        <span style="font-size:0.82rem; font-weight:800; color:var(--ink-soft);">Page 8 of 9</span>
+        <button class="btn-go" type="button" onclick="goPage(9)">Open Page 9 Finale 💕</button>
       </div>
     </section>
 
   </main>
+
+  <!-- STANDALONE FULL-SCREEN PAGE 9 (SEPARATE FROM PAGE 8) -->
+  <div class="standalone-finale-layer" id="standaloneFinale" style="display:none;">
+    <div class="pill-tag" style="position:relative; z-index:6;">
+      <span class="pulse-heart">💕</span> Page 9 · Standalone Finale <span class="float-spark">✨</span>
+    </div>
+
+    <div class="bobbing-words-track">
+      <span class="bob-tag">Vumi 💕</span>
+      <span class="bob-tag">Yanah ✨</span>
+      <span class="bob-tag">Reina 👑</span>
+      <span class="bob-tag">love 🫶</span>
+      <span class="bob-tag">abujubuju 🌸</span>
+      <span class="bob-tag">pumpkin 🍑</span>
+      <span class="bob-tag">cupcake 💛</span>
+      <span class="bob-tag">celyana 💙</span>
+    </div>
+
+    <div class="photo-collage-grid" id="finaleCollageGrid"></div>
+
+    <div class="final-highlight-box">
+      <div style="font-size:1.4rem; margin-bottom:8px;">
+        <span class="pulse-heart">💕</span>
+        <span class="float-spark">✨</span>
+        🍑 👑 💍 🌸 🫶 💛 💙
+      </div>
+      <div class="final-highlight-text">
+        Happy anniversary my love from the bottom of my heart
+      </div>
+    </div>
+
+    <div style="position:relative; z-index:7; margin-top:24px; display:flex; gap:12px; flex-wrap:wrap; justify-content:center;">
+      <button class="btn-back" style="color:#fff6ee;" type="button" onclick="goPage(8)">← Back to Page 8</button>
+      <button class="btn-go" type="button" onclick="goPage(1); burst(90)">Back to Page 1 ✨</button>
+    </div>
+  </div>
 
   <div class="lightbox" id="lightbox">
     <div class="lb-box">
@@ -1360,6 +1612,20 @@
 
   <script>
     const MY_EMAIL = "okelloandanje14@gmail.com";
+    const FALLBACK_PICS = __FALLBACK_PICS_JSON__;
+    const MEMORIES = __MEMORIES_JSON__;
+
+    function setSafeImage(imgEl, assetPath, key) {
+      imgEl.onerror = function () {
+        if (this.dataset.fbDone) return;
+        this.dataset.fbDone = "1";
+        if (FALLBACK_PICS[key]) this.src = FALLBACK_PICS[key];
+      };
+      imgEl.dataset.fbDone = "";
+      imgEl.src = assetPath;
+    }
+
+    setSafeImage(document.getElementById("heroAvatarImg"), "assets/photos/09-studio-blue.jpg", "09-studio-blue.jpg");
 
     function applyTheme(cls, btn, manual = false) {
       document.body.classList.remove("theme-peach", "theme-blue", "theme-gold");
@@ -1375,12 +1641,25 @@
 
     const pageCards = document.querySelectorAll(".page-card");
     const pageTabs = document.querySelectorAll(".page-tab");
+    const standaloneFinale = document.getElementById("standaloneFinale");
+    const chromeWrap = document.getElementById("chromeWrap");
+    const mainStage = document.getElementById("mainStage");
 
     function goPage(num) {
-      pageCards.forEach((p) => p.classList.toggle("active", Number(p.dataset.page) === num));
       pageTabs.forEach((t) => t.classList.toggle("active", Number(t.dataset.tab) === num));
-      applyTheme("", document.getElementById("btnNight"), false);
-      if (num === 8) burst(85);
+      if (num === 9) {
+        pageCards.forEach((p) => p.classList.remove("active"));
+        chromeWrap.classList.add("hidden-for-finale");
+        mainStage.classList.add("finale-mode");
+        standaloneFinale.style.display = "flex";
+        burst(95);
+      } else {
+        standaloneFinale.style.display = "none";
+        chromeWrap.classList.remove("hidden-for-finale");
+        mainStage.classList.remove("finale-mode");
+        pageCards.forEach((p) => p.classList.toggle("active", Number(p.dataset.page) === num));
+        applyTheme("", document.getElementById("btnNight"), false);
+      }
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
     window.goPage = goPage;
@@ -1423,7 +1702,7 @@
     const playHeartBtn = document.getElementById("playHeartBtn");
     const loveMeterBar = document.getElementById("loveMeterBar");
     const introStatus = document.getElementById("introStatus");
-    const heartEmojis = ["&#127825;", "&#128155;", "&#128153;", "&#128149;", "&#128081;", "&#128141;"];
+    const heartEmojis = ["🍑", "💛", "💙", "💕", "👑", "💍"];
     let catches = 0;
 
     function nudgeHeartInsideArena() {
@@ -1447,8 +1726,8 @@
       playHeartBtn.textContent = heartEmojis[catches % heartEmojis.length];
       nudgeHeartInsideArena();
       burst(24);
-      if (catches < 3) introStatus.textContent = `Nice catch ${catches}/3! Tap again, Mi Reina &#128149;`;
-      else introStatus.textContent = "Love meter full! Step right inside &#10024;";
+      if (catches < 3) introStatus.textContent = `Nice catch ${catches}/3! Tap again, Mi Reina 💕`;
+      else introStatus.textContent = "Love meter full! Step right inside ✨";
     });
 
     document.getElementById("enterMainBtn").addEventListener("click", async () => {
@@ -1464,7 +1743,7 @@
       goPage(1);
     });
 
-    const JOURNEY = [{"month": "November", "title": "House Essentials, Scarf & Celyana", "vibe": "Early days, kamote & instant love", "story": "We started talking house essentials early, you joked you'd tell anyone asking about your scarf that you had a \"condition\", and I still remember \"kamote\", \"yangu sio wrong number\", and saving you as Celyana because from the start you felt like one of those rare girls you love almost instantly."}, {"month": "December", "title": "Bedsitters, Lorna & Silent Call", "vibe": "Heat walks, dealbreakers & Us team", "story": "You walked in the heat looking for bedsitters, knocked on gates when caretakers vanished, weighed 7.5k without tiles (plus a carpet) against 9k and 11k, and landed on the ultimate dealbreaker: \"choo kwa jikoni\" and \"mgeni ako choo unaflash\", right before \"Call me Lorna\", \"Us team\", and our 30-second silent call."}, {"month": "January", "title": "Getting The House & Rejuvenated Joy", "vibe": "Late rides, cooking & sufuria line", "story": "From those early house plans in November to actually getting the house in January, we found our rhythm through late rides, cooking together, your \"ni preparing, ukisema making unakaa we ndo sufuria\" line, and you telling me I rejuvenated your happiness in ways you can't fathom."}, {"month": "February", "title": "Cold Days, Power Cuts & Staying Close", "vibe": "Cramps, long shifts & errands", "story": "Even on cold days, power cuts, cramps, and exhausting shifts, we kept checking in, helping each other with work and errands, and staying close instead of pulling away."}, {"month": "March", "title": "Chekalai Funeral, Cosy & Night Shifts", "vibe": "Grandpa's funeral, cosy vs matatu & Gikomba", "story": "We went together to your grandpa's funeral in Chekalai, you taught me what \"cosy\" actually meant instead of a white-and-blue matatu, and we kept pushing through night shifts, power cuts, and Gikomba plans side by side."}, {"month": "April", "title": "April 10 & April 14 Birthdays", "vibe": "Card, birthday poem & wishes", "story": "We celebrated your birthday on the 10th with your card and birthday poem, and mine on the 14th with your wishes and our promises to choose each other again and again."}, {"month": "May", "title": "Cold Nights & 2027 December Dreams", "vibe": "Pneumonia care, planning & real care", "story": "You wouldn't let me stay out in the cold catching pneumonia, we joked about \"2027, December\" and planning things the right way, and you kept reminding me how much real care you bring into my days."}, {"month": "Jun 2026", "title": "Going Home Alone, Munene & Road Trips", "vibe": "Shopping list, Konza, Kimana & future", "story": "You went home alone when we weren't together yet, we still had our big shopping list moments and you calling me \"Munene\", and we had road moments past Konza and Kimana while talking honestly about building a future together."}, {"month": "July", "title": "Dessert, Tahmeed Save & Toothpaste", "vibe": "Ugali banter, saving 2k & mystery saga", "story": "You teased that ugali was the only food only for me to bring up \"dessert\", saved me from a fake Tahmeed booking site before 2k disappeared, and we got through the mouth/toothpaste mystery together."}, {"month": "August", "title": "Inyanya, Malenge & Team Talks", "vibe": "Shoe rack, ginger ndimu & honesty", "story": "Between \"Ndakhuyanza my inyanya\", \"Malenge\", \"abujubujubuju\", a wooden shoe rack from my fundi, and ginger/ndimu concoctions, we kept learning how to talk things through as a team."}, {"month": "September", "title": "Truth or Dare & Ten Oranges", "vibe": "Innocence, humility & Mombasa to Kikuyu", "story": "On our Truth or Dare night, I told you your innocence and humility first drew me in, you shared when your feelings started coming from Mombasa to Kikuyu, and we traded tea and ten-orange dares."}, {"month": "October", "title": "Busy Shifts, Tough Talks & Peace", "vibe": "Meals, health & protecting what we have", "story": "Even when busy shifts, power cuts, stress, and tough talks tested us, we kept coming back to check on each other's meals and health and protect our peace."}, {"month": "Nov 2026", "title": "Mombasa Trip & Bee / Honey", "vibe": "Coach 12 Seat 81, avocados & double-doubles", "story": "You went to your sister in Mombasa, riding the Madaraka Express (Coach 12, Seat 81), and even with the distance we stayed really close, joking about \"Bee\" and \"Honey\" and sharing avocados, double-doubles, and easy laughs."}, {"month": "Dec 2026", "title": "Celyana, Little Yanna & Mi Reina", "vibe": "#1 on my gratitude list from the start", "story": "Your name went from Celestine Vumilia to Celyana, Little Yanna, and Mi Reina, and out of everything I'm grateful to God for this year, you're still the first person on my list because loving you has felt so real from the beginning."}];
+    const JOURNEY = __JOURNEY_JSON__;
     let curMonth = 0;
     const monthPillsEl = document.getElementById("monthPills");
 
@@ -1480,7 +1759,7 @@
     function selectMonth(idx) {
       curMonth = (idx + JOURNEY.length) % JOURNEY.length;
       const m = JOURNEY[curMonth];
-      document.getElementById("jVibe").textContent = `&#10024; ${m.month} &#183; ${m.vibe}`;
+      document.getElementById("jVibe").textContent = `✨ ${m.month} · ${m.vibe}`;
       document.getElementById("jTitle").textContent = m.title;
       document.getElementById("jStory").textContent = m.story;
       document.getElementById("jCounter").textContent = `Chapter ${curMonth + 1} of ${JOURNEY.length}`;
@@ -1496,21 +1775,41 @@
     function toggleDevotion(card) {
       card.classList.toggle("revealed");
       const hint = card.querySelector(".devotion-head span:last-child");
-      if (hint) hint.textContent = card.classList.contains("revealed") ? "Opened &#128149;" : "Tap to open &#10024;";
+      if (hint) hint.textContent = card.classList.contains("revealed") ? "Opened 💕" : "Tap to open ✨";
       burst(20);
     }
     window.toggleDevotion = toggleDevotion;
 
+    // Floating names ("Vumi", "Yanah", "Reina", "love", "abujubuju", "pumpkin", "cupcake", "celyana") + emojis
     const emojiSky = document.getElementById("emojiSky");
-    const skySet = ["&#128149;", "&#127825;", "&#128155;", "&#128153;", "&#10024;", "&#128081;", "&#128141;", "&#127800;", "&#129782;", "&#127926;", "&#128330;&#65039;", "&#127775;", "&#128150;", "&#127801;"];
-    for (let i = 0; i < 20; i++) {
+    const skyItems = [
+      { txt: "Vumi 💕", isWord: true },
+      { txt: "💕", isWord: false },
+      { txt: "Yanah ✨", isWord: true },
+      { txt: "🍑", isWord: false },
+      { txt: "Reina 👑", isWord: true },
+      { txt: "💙", isWord: false },
+      { txt: "love 🫶", isWord: true },
+      { txt: "💛", isWord: false },
+      { txt: "abujubuju 🌸", isWord: true },
+      { txt: "🌸", isWord: false },
+      { txt: "pumpkin 🍑", isWord: true },
+      { txt: "💍", isWord: false },
+      { txt: "cupcake 💛", isWord: true },
+      { txt: "✨", isWord: false },
+      { txt: "celyana 💙", isWord: true },
+      { txt: "👑", isWord: false }
+    ];
+
+    for (let i = 0; i < 22; i++) {
+      const spec = skyItems[i % skyItems.length];
       const el = document.createElement("span");
-      el.className = "sky-glyph";
-      el.textContent = skySet[i % skySet.length];
-      el.style.left = `${(i * 5.0 + (i % 2) * 1.6) % 95}%`;
-      el.style.animationDuration = `${9.5 + (i % 5) * 2.2}s`;
-      el.style.animationDelay = `${-(i * 1.45)}s`;
-      el.style.fontSize = `${1.05 + (i % 3) * 0.24}rem`;
+      el.className = "sky-glyph" + (spec.isWord ? " sky-word" : "");
+      el.textContent = spec.txt;
+      el.style.left = `${(i * 4.7 + (i % 2) * 1.4) % 90}%`;
+      el.style.animationDuration = `${9.5 + (i % 5) * 2.1}s`;
+      el.style.animationDelay = `${-(i * 1.4)}s`;
+      if (!spec.isWord) el.style.fontSize = `${1.15 + (i % 3) * 0.25}rem`;
       emojiSky.appendChild(el);
     }
 
@@ -1530,39 +1829,37 @@
       const wHrs = String(Math.floor((wDiff / 3600000) % 24)).padStart(2, "0");
       const wMins = String(Math.floor((wDiff / 60000) % 60)).padStart(2, "0");
       document.getElementById("feb12Chip").textContent =
-        `&#128141; ${wDays} days, ${wHrs}h ${wMins}m until February 12, 2028 &#183; Mrs. Andanje`;
+        `💍 ${wDays} days, ${wHrs}h ${wMins}m until February 12, 2028 · Mrs. Andanje`;
     }
     tickClocks();
     setInterval(tickClocks, 1000);
 
-    const MEMORIES = [{"path": "assets/photos/01-sketch-nov23.jpg", "date": "Nov 23, 2025 \u00b7 Early Days", "title": "That Smile That Melts Me \ud83d\udc95", "desc": "Drawn right around our early days of waiting, praying, and believing in fate over logic before you even said yes."}, {"path": "assets/photos/02-nov30-garden-smile.jpg", "date": "Nov 30, 2025 \u00b7 Teal & Crimson", "title": "Pure Sunshine by the Greenery \ud83c\udf38", "desc": "That genuine laugh out by the bushes that showed how easy it felt to smile around you."}, {"path": "assets/photos/03-dec21-almost-yes.jpg", "date": "Dec 21, 2025 \u00b7 Almost Yes", "title": "Leaning Right Into Home \ud83e\udef6", "desc": "Two days before your Tuesday afternoon email and right after Mumias and house hunting in the hot sun."}, {"path": "assets/photos/04-jan25-canopy.jpg", "date": "Jan 25, 2026 \u00b7 Under the Canopy", "title": "Easy Laughs Under the Trees \ud83c\udf3f", "desc": "Late rides, shared meals, and rejuvenated happiness early in the year."}, {"path": "assets/photos/05-feb15-flowers-smile.jpg", "date": "Feb 15, 2026 \u00b7 Roses & Care", "title": "Pink Roses & That Shy Glow \ud83c\udf39", "desc": "Showing up through cold weather, long shifts, and sweet little surprises."}, {"path": "assets/photos/06-apr09-royal-blue.jpg", "date": "Apr 9, 2025 \u00b7 Birthday Eve", "title": "Standing Tall in Royal Blue \ud83d\udc99", "desc": "Right before your April 10 birthday with effortless grace."}, {"path": "assets/photos/07-apr22-studio-warm.jpg", "date": "Apr 22, 2026 \u00b7 Golden Studio", "title": "Warm Studio Glow Together \u2728", "desc": "Cheek to cheek in warm golden brown light, my favorite kind of closeness."}, {"path": "assets/photos/08-apr22-studio-juice.jpg", "date": "Apr 22, 2026 \u00b7 Sipping & Dreaming", "title": "That Soft Upward Glance \ud83c\udf79", "desc": "Sipping juice with your bracelet on, looking like every prayer answered at once."}, {"path": "assets/photos/09-studio-blue.jpg", "date": "Apr 22, 2026 \u00b7 My Blue", "title": "Cheek to Cheek in My Blue \ud83d\udc99", "desc": "My favorite color behind the woman who is #1 on my gratitude list."}, {"path": "assets/photos/10-blue-jersey.jpg", "date": "Jul 14, 2026 \u00b7 Jersey Day", "title": "Mi Reina in Royal Blue \ud83d\udc51", "desc": "Looking so sweet in my blue jersey. You wear it better than anybody."}, {"path": "assets/photos/11-july-golden-1.jpg", "date": "Jul 26, 2026 \u00b7 Golden Hour", "title": "Sharp Banter & Shy Smile \ud83c\udf51", "desc": "From dessert debates to real saves, that shy smile gets me every time."}, {"path": "assets/photos/12-july-golden-2.jpg", "date": "Jul 26, 2026 \u00b7 Side by Side", "title": "My Best Friend & Closest Person \ud83d\udc9b", "desc": "Standing right beside me in the late afternoon sun, my home in human form."}, {"path": "assets/photos/13-jul26-heart-hands.jpg", "date": "Jul 26, 2026 \u00b7 Heart in the Sun", "title": "Our Heart Against the Red Earth \ud83e\udef6", "desc": "Two hands forming a heart, simple, honest, and ours."}, {"path": "assets/photos/14-sept-candid.jpg", "date": "Sep 12, 2026 \u00b7 Quiet Candid", "title": "Quietly Stealing My Heart \u2728", "desc": "Even when you are just looking down at your phone, you look so precious to me."}, {"path": "assets/photos/15-dec06-morning.jpg", "date": "Dec 6, 2026 \u00b7 Morning Walk", "title": "Hand in Hand Into Anniversary \ud83d\udc95", "desc": "From Celyana and Little Yanna to Mi Reina, you are the best thing that ever happened to me."}, {"path": "assets/photos/16-dec13-us.jpg", "date": "Dec 13, 2026 \u00b7 Toward 2028", "title": "Future Mrs. Andanje \ud83d\udc8d", "desc": "Me in blue beside my future wife, walking step by step toward February 12, 2028."}];
     let curPic = 0;
     const numRow = document.getElementById("picNumRow");
-    MEMORIES.forEach((_, idx) => {
+    const collageGrid = document.getElementById("finaleCollageGrid");
+
+    MEMORIES.forEach((m, idx) => {
       const b = document.createElement("button");
       b.type = "button";
       b.className = "num-btn" + (idx === 0 ? " active" : "");
       b.textContent = idx + 1;
       b.addEventListener("click", () => renderPic(idx));
       numRow.appendChild(b);
-    });
 
-    const finaleStage = document.getElementById("finaleStage");
-    const dirs = ["from-left", "from-right", "from-top", "from-bottom"];
-    MEMORIES.forEach((m, idx) => {
-      const rImg = document.createElement("img");
-      rImg.src = m.path;
-      rImg.alt = m.title;
-      rImg.className = `race-photo ${dirs[idx % dirs.length]}`;
-      rImg.style.animationDelay = `${-(idx * 0.45)}s`;
-      finaleStage.appendChild(rImg);
+      const tile = document.createElement("div");
+      tile.className = "collage-tile";
+      const cImg = document.createElement("img");
+      cImg.alt = m.title;
+      setSafeImage(cImg, m.path, m.key);
+      tile.appendChild(cImg);
+      collageGrid.appendChild(tile);
     });
 
     function renderPic(idx) {
       curPic = (idx + MEMORIES.length) % MEMORIES.length;
       const m = MEMORIES[curPic];
-      document.getElementById("picImg").src = m.path;
-      document.getElementById("picDate").textContent = `${m.date} &#183; Photo ${curPic + 1} of ${MEMORIES.length}`;
+      setSafeImage(document.getElementById("picImg"), m.path, m.key);
+      document.getElementById("picDate").textContent = `${m.date} · Photo ${curPic + 1} of ${MEMORIES.length}`;
       document.getElementById("picTitle").textContent = m.title;
       document.getElementById("picDesc").textContent = m.desc;
       document.querySelectorAll(".num-btn").forEach((btn, i) => btn.classList.toggle("active", i === curPic));
@@ -1577,9 +1874,9 @@
     const lightbox = document.getElementById("lightbox");
     document.getElementById("picStageBox").addEventListener("click", () => {
       const m = MEMORIES[curPic];
-      document.getElementById("lbImg").src = m.path;
+      setSafeImage(document.getElementById("lbImg"), m.path, m.key);
       document.getElementById("lbTitle").textContent = m.title;
-      document.getElementById("lbDesc").textContent = `${m.date} &#183; ${m.desc}`;
+      document.getElementById("lbDesc").textContent = `${m.date} · ${m.desc}`;
       lightbox.classList.add("open");
     });
     document.getElementById("lbClose").addEventListener("click", () => lightbox.classList.remove("open"));
@@ -1618,54 +1915,54 @@
       e.preventDefault();
       const sender = document.getElementById("senderName").value.trim();
       const subj = document.getElementById("msgSubject").value.trim();
-      const a1 = document.getElementById("q1").value.trim() || "(Not answered yet)";
-      const a2 = document.getElementById("q2").value.trim() || "(Not answered yet)";
-      const a3 = document.getElementById("q3").value.trim() || "(Not answered yet)";
-      const a4 = document.getElementById("q4").value.trim() || "(Not answered yet)";
-      const a5 = document.getElementById("q5").value.trim() || "(Not answered yet)";
-      const a6 = document.getElementById("q6").value.trim() || "(Not answered yet)";
-      const a7 = document.getElementById("q7").value.trim() || "(Not answered yet)";
-      const a8 = document.getElementById("msgBody").value.trim();
+      const q1 = document.getElementById("qBestMoments").value.trim() || "(Not answered yet)";
+      const q2 = document.getElementById("qFourTraits").value.trim() || "(Not answered yet)";
+      const q3 = document.getElementById("qLongWay").value.trim() || "(Not answered yet)";
+      const q4 = document.getElementById("qHabitWork").value.trim() || "(Not answered yet)";
+      const q5 = document.getElementById("qFutureFocus").value.trim() || "(Not answered yet)";
+      const q6 = document.getElementById("qPeaceRebuild").value.trim() || "(Not answered yet)";
+      const q7 = document.getElementById("qDreamRoad2028").value.trim() || "(Not answered yet)";
+      const openHeart = document.getElementById("msgBody").value.trim();
 
       const composedBody = [
         `From: ${sender}`,
         "",
-        "1. Best 3-4 moments since saying yes:",
-        a1,
+        "1. Best 3 to 4 moments since saying yes:",
+        q1,
         "",
-        "2. 4 characters/traits impressed with & to maintain:",
-        a2,
+        "2. 4 characters or traits impressed with & to maintain:",
+        q2,
         "",
         "3. Where I still have a long way to work on:",
-        a3,
+        q3,
         "",
         "4. Behavior or habit to work on:",
-        a4,
+        q4,
         "",
         "5. Looking into the future, what we should focus on more:",
-        a5,
+        q5,
         "",
-        "6. When I feel most loved and safe with you:",
-        a6,
+        "6. How we keep protecting our peace:",
+        q6,
         "",
-        "7. Handling hard days or misunderstandings even better together:",
-        a7,
+        "7. Dream or memory toward February 12, 2028:",
+        q7,
         "",
         "8. From my heart:",
-        a8,
+        openHeart,
         "",
         `With love,\n${sender}`
       ].join("\n");
 
       window.location.href = `mailto:${MY_EMAIL}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(composedBody)}`;
-      document.getElementById("sendStatus").textContent = "Opening your email app with all 8 answers to Andanje &#128149;";
+      document.getElementById("sendStatus").textContent = "Opening your email app with all 8 answers to Andanje 💕";
       burst(75);
     });
 
     document.getElementById("copyAddrBtn").addEventListener("click", async () => {
       try {
         await navigator.clipboard.writeText(MY_EMAIL);
-        document.getElementById("sendStatus").textContent = `Copied ${MY_EMAIL} &#128203;`;
+        document.getElementById("sendStatus").textContent = `Copied ${MY_EMAIL} 📋`;
       } catch (e) {
         document.getElementById("sendStatus").textContent = MY_EMAIL;
       }
@@ -1722,3 +2019,42 @@
   </script>
 </body>
 </html>
+"""
+
+html_v21 = (
+    html_v21
+    .replace("__FALLBACK_PICS_JSON__", json.dumps(fallback_uri_map))
+    .replace("__JOURNEY_JSON__", json.dumps(journey_months))
+    .replace("__MEMORIES_JSON__", json.dumps(memories_list))
+)
+
+netlify_toml = """[build]
+  publish = "."
+  command = ""
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Frame-Options = "DENY"
+    X-Content-Type-Options = "nosniff"
+"""
+
+with open("build_v21/index.html", "w", encoding="utf-8") as f:
+    f.write(html_v21)
+
+with open("build_v21/netlify.toml", "w", encoding="utf-8") as f:
+    f.write(netlify_toml)
+
+zip_v21 = "celyana-anniversary-netlify-v21.zip"
+with zipfile.ZipFile(zip_v21, "w", zipfile.ZIP_DEFLATED) as zf:
+    for root, _, files in os.walk("build_v21"):
+        for file in sorted(files):
+            full = os.path.join(root, file)
+            rel = os.path.relpath(full, "build_v21")
+            zf.write(full, rel)
+
+with zipfile.ZipFile(zip_v21, "r") as zf:
+    assert zf.testzip() is None
+    entries = zf.namelist()
+
+print("V21 BUILT:", zip_v21, os.path.getsize(zip_v21), "entries:", len(entries))
